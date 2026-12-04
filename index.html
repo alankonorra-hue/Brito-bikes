@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brito Bikes | Vitrine de Ofertas e Cupons</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Estrutura básica da vitrine Brito Bikes com Tailwind, Supabase e rodapé -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 text-slate-900">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">B</div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight block leading-none">Brito <span class="text-emerald-600">Bikes</span></span>
+          <span class="text-xs text-slate-500 font-medium">Curadoria de ofertas e cupons</span>
+        </div>
+      </a>
+      <div class="w-full sm:w-80 relative">
+        <input type="text" id="searchInput" placeholder="Buscar produto ou cupom..."
+          class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-emerald-500 rounded-xl outline-none transition" />
+      </div>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+  <footer class="bg-white border-t border-slate-200 mt-12 py-8 text-center text-xs text-slate-500">
+    <p class="font-semibold text-slate-700">Brito Bikes &copy; 2026</p>
+  </footer>
+</body>
+</html>
+  <!-- MODAL DE LOGIN DO ADMINISTRADOR -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Acesso Restrito</h3>
+        <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">E-mail de Administrador</label>
+          <input type="email" id="adminEmail" required placeholder="seu-email@exemplo.com"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Senha</label>
+          <input type="password" id="adminPassword" required placeholder="••••••••"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-emerald-500 outline-none" />
+        </div>
+        <button type="submit" id="loginBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+          Entrar no Painel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PAINEL ADMINISTRATIVO -->
+  <div id="adminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-slate-200 mb-5">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Painel Administrativo</h3>
+          <p class="text-xs text-emerald-600 font-medium">Conectado na nuvem — alterações aparecem imediatamente no site</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="logoutAdmin()" class="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">Sair</button>
+          <button onclick="closeModal('adminModal')" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Fechar</button>
+        </div>
+      </div>
+
+      <form id="productForm" class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-slate-800" id="formTitle">Cadastrar Nova Oferta</h4>
+          <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden text-xs text-slate-500 underline">Cancelar edição</button>
+        </div>
+        <input type="hidden" id="prodId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome do Produto *</label>
+            <input type="text" id="prodName" required placeholder="Ex: Capacete Ciclismo"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria *</label>
+            <input type="text" id="prodCategory" required placeholder="Ex: Bicicletas, Acessórios"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Preço Atual (R$) *</label>
+            <input type="number" step="0.01" id="prodPrice" required placeholder="199.90"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Preço Antigo (Opcional)</label>
+            <input type="number" step="0.01" id="prodOldPrice" placeholder="289.90"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cupom (Opcional)</label>
+            <input type="text" id="prodCoupon" placeholder="Ex: BRITO10"
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm uppercase outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Link de Afiliado *</label>
+            <input type="url" id="prodLink" required placeholder="https://meli.la..."
+              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL da Imagem ou Foto *</label>
+            <div class="flex gap-2">
+              <input type="text" id="prodImage" required placeholder="https://..."
+                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+              <label class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold flex items-center shrink-0">
+                Foto
+                <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição Personalizada *</label>
+          <textarea id="prodDesc" rows="2" required placeholder="Destaque os pontos fortes da oferta..."
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="prodFeatured" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500" />
+            <span class="text-sm font-medium text-slate-700">Marcar como Oferta em Destaque</span>
+          </label>
+          <button type="submit" id="saveProdBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow-sm transition">
+            Salvar Oferta
+          </button>
+        </div>
+      </form>
+
+      <div>
+        <h4 class="text-sm font-bold text-slate-800 mb-3">Produtos Cadastrados (<span id="adminCount">0</span>)</h4>
+        <div id="adminProductList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_TacjJgJ-WHG4qXEC5PDjJA_DJ25s5bE";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const INITIAL_SEED_PRODUCTS = [
+      {
+        name: "Oferta Especial Mercado Livre #1 (Edite o Nome)",
+        description: "Produto selecionado com condição especial. Clique no botão abaixo para conferir os detalhes direto na loja.",
+        price: 189.90,
+        old_price: 249.90,
+        coupon: "OFERTA10",
+        affiliate_link: "https://meli.la",
+        category: "Bicicletas",
+        image: "https://unsplash.com",
+        featured: true
+      },
+      {
+        name: "Oferta Especial Mercado Livre #2 (Edite o Nome)",
+        description: "Acessório essencial para seus pedais com envio rápido e excelente avaliação.",
+        price: 89.90,
+        old_price: 129.90,
+        coupon: "",
+        affiliate_link: "https://meli.la",
+        category: "Acessórios",
+        image: "https://unsplash.com",
+        featured: true
+      }
+    ];
+
+    let products = [];
+    let selectedCategory = "Todas";
+    let searchQuery = "";
+    let isAdminAuthenticated = false;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (sessionData && sessionData.session) isAdminAuthenticated = true;
+      await loadProducts();
+      renderAll();
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value.toLowerCase().trim();
+        renderProducts();
+      });
+    });
+
+    async function loadProducts() {
+      const { data, error } = await supabaseClient.from("products").select("*").order("created_at", { ascending: false });
+      if (error) { showToast("Erro ao conectar ao banco."); return; }
+      if (data && data.length > 0) {
+        products = data.map(item => ({
+          id: item.id, name: item.name, description: item.description,
+          price: Number(item.price), oldPrice: item.old_price ? Number(item.old_price) : null,
+          coupon: item.coupon || "", affiliateLink: item.affiliate_link,
+          category: item.category, image: item.image, featured: Boolean(item.featured)
+        }));
+      } else {
+        products = INITIAL_SEED_PRODUCTS.map((item, i) => ({
+          id: "seed-" + i, name: item.name, description: item.description,
+          price: item.price, oldPrice: item.old_price, coupon: item.coupon,
+          affiliateLink: item.affiliate_link, category: item.category,
+          image: item.image, featured: item.featured, isSeed: true
+        }));
+      }
+    }
+
+    function formatBRL(v) { return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+    function copyCoupon(code) { navigator.clipboard.writeText(code); showToast(`Cupom "${code}" copiado!`); }
+
+    function renderAll() {
+      renderCategories();
+      renderProducts();
+      if (isAdminAuthenticated) renderAdminList();
+    }
+
+    function renderCategories() {
+      const cats = ["Todas", ...new Set(products.map(p => p.category).filter(Boolean))];
+      document.getElementById("categoryFilters").innerHTML = cats.map(cat => `
+        <button onclick="selectCategory('${cat}')" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${cat === selectedCategory ? "bg-emerald-600 text-white shadow-sm" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"}">${cat}</button>
+      `).join("");
+    }
+    function selectCategory(cat) { selectedCategory = cat; renderAll(); }
+
+    function createProductCard(prod) {
+      const discount = prod.oldPrice && prod.oldPrice > prod.price ? Math.round(((prod.oldPrice - prod.price) / prod.oldPrice) * 100) : 0;
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="relative h-52 bg-slate-100 overflow-hidden">
+            <img src="${prod.image}" alt="${prod.name}" onerror="this.src='https://unsplash.com'" class="w-full h-full object-cover" />
+            <span class="absolute top-3 left-3 bg-slate-900/80 text-white text-xs font-semibold px-2.5 py-1 rounded-lg">${prod.category}</span>
+            ${discount > 0 ? `<span class="absolute top-3 right-3 bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">-${discount}% OFF</span>` : ""}
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="font-bold text-slate-900 text-base mb-1.5">${prod.name}</h3>
+            <p class="text-slate-500 text-xs line-clamp-2 mb-4 flex-1">${prod.description}</p>
+            ${prod.coupon ? `
+              <div class="mb-4 flex items-center justify-between bg-emerald-50 border border-dashed border-emerald-300 rounded-xl px-3 py-2">
+                <div><span class="text-[10px] uppercase text-emerald-700 font-bold block">Cupom</span><span class="font-mono font-extrabold text-sm text-emerald-900">${prod.coupon}</span></div>
+                <button onclick="copyCoupon('${prod.coupon}')" class="text-xs font-semibold bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg">Copiar</button>
+              </div>` : ""}
+            <div class="pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
+              <div>
+                ${prod.oldPrice && prod.oldPrice > prod.price ? `<span class="text-xs text-slate-400 line-through block">${formatBRL(prod.oldPrice)}</span>` : ""}
+                <span class="text-xl font-extrabold text-slate-900">${formatBRL(prod.price)}</span>
+              </div>
+              <a href="${prod.affiliateLink}" target="_blank" rel="noopener noreferrer" class="bg-slate-900 hover:bg-emerald-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">Ver Oferta →</a>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderProducts() {
+      const filtered = products.filter(p => (selectedCategory === "Todas" || p.category === selectedCategory) && (!searchQuery || p.name.toLowerCase().includes(searchQuery) || p.description.toLowerCase().includes(searchQuery) || (p.coupon && p.coupon.toLowerCase().includes(searchQuery))));
+      const featured = filtered.filter(p => p.featured);
+      const fSec = document.getElementById("featuredSection");
+      if (featured.length > 0 && selectedCategory === "Todas" && !searchQuery) {
+        fSec.classList.remove("hidden");
+        document.getElementById("featuredGrid").innerHTML = featured.map(createProductCard).join("");
+      } else { fSec.classList.add("hidden"); }
+
+      const grid = document.getElementById("productsGrid");
+      const empty = document.getElementById("emptyState");
+      document.getElementById("productCount").textContent = `${filtered.length} ofertas`;
+      if (filtered.length === 0) { grid.innerHTML = ""; empty.classList.remove("hidden"); }
+      else { empty.classList.add("hidden"); grid.innerHTML = filtered.map(createProductCard).join(""); }
+    }
+
+    function openAdminGate() { isAdminAuthenticated ? (openModal("adminModal"), renderAdminList()) : openModal("loginModal"); }
+    function openModal(id) { const el = document.getElementById(id); el.classList.remove("hidden"); el.classList.add("flex"); }
+    function closeModal(id) { const el = document.getElementById(id); el.classList.add("hidden"); el.classList.remove("flex"); }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("loginBtn"); btn.textContent = "Entrando..."; btn.disabled = true;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email: document.getElementById("adminEmail").value.trim(), password: document.getElementById("adminPassword").value });
+      btn.textContent = "Entrar no Painel"; btn.disabled = false;
+      if (error) { alert("E-mail ou senha incorretos."); return; }
+      isAdminAuthenticated = true;
+      if (products.length > 0 && products[0].isSeed) { await supabaseClient.from("products").insert(INITIAL_SEED_PRODUCTS); await loadProducts(); }
+      closeModal("loginModal"); openModal("adminModal"); renderAll(); showToast("Bem-vindo ao Painel Brito Bikes!");
+    });
+
+    async function logoutAdmin() { await supabaseClient.auth.signOut(); isAdminAuthenticated = false; closeModal("adminModal"); showToast("Sessão encerrada."); }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const scale = 800 / img.width;
+          canvas.width = img.width > 800 ? 800 : img.width;
+          canvas.height = img.width > 800 ? img.height * scale : img.height;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          document.getElementById("prodImage").value = canvas.toDataURL("image/jpeg", 0.8);
+          showToast("Foto carregada!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveProdBtn"); btn.textContent = "Salvando..."; btn.disabled = true;
