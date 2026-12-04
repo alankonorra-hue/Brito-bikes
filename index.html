@@ -6,39 +6,61 @@
   <title>Brito Bikes | Vitrine de Ofertas e Cupons</title>
   <script src="https://tailwindcss.com"></script>
   <script src="https://jsdelivr.net"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
-    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a}</style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Estrutura básica da vitrine Brito Bikes com Tailwind, Supabase e rodapé -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm"></div>
+
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <a href="#" class="flex items-center gap-2.5 text-slate-900">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">B</div>
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl">B</div>
         <div>
-          <span class="font-extrabold text-lg tracking-tight block leading-none">Brito <span class="text-emerald-600">Bikes</span></span>
-          <span class="text-xs text-slate-500 font-medium">Curadoria de ofertas e cupons</span>
+          <span class="font-extrabold text-lg block leading-none">Brito <span class="text-emerald-600">Bikes</span></span>
+          <span class="text-xs text-slate-500">Curadoria de ofertas e cupons</span>
         </div>
       </a>
-      <div class="w-full sm:w-80 relative">
-        <input type="text" id="searchInput" placeholder="Buscar produto ou cupom..."
-          class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-emerald-500 rounded-xl outline-none transition" />
-      </div>
+      <input type="text" id="searchInput" placeholder="Buscar produto ou cupom..." class="w-full sm:w-80 px-4 py-2 text-sm bg-slate-100 rounded-xl outline-none focus:border-emerald-500 border border-transparent" />
     </div>
   </header>
+
+  <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white py-10 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="max-w-xl text-center md:text-left">
+        <span class="inline-block bg-emerald-500/20 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full mb-3">Ofertas selecionadas diariamente</span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold mb-3">As melhores ofertas de bikes, peças e acessórios em um só lugar.</h1>
+        <p class="text-slate-300 text-sm">Escolha sua oferta, copie o cupom e finalize com segurança no site oficial.</p>
+      </div>
+      <img src="https://unsplash.com" alt="Bicicleta" class="hidden md:block w-72 h-44 rounded-2xl object-cover shadow-2xl" />
+    </div>
+  </section>
+
   <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
-    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-6" id="categoryFilters"></div>
+    <section id="featuredSection" class="mb-12 hidden">
+      <h2 class="text-xl font-bold mb-5">⭐ Ofertas em Destaque</h2>
+      <div id="featuredGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+    <section>
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-xl font-bold">Todas as Ofertas</h2>
+        <span class="text-xs text-slate-500" id="productCount">Carregando...</span>
+      </div>
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200 text-slate-500">Nenhuma oferta encontrada.</div>
+    </section>
   </main>
-  <footer class="bg-white border-t border-slate-200 mt-12 py-8 text-center text-xs text-slate-500">
-    <p class="font-semibold text-slate-700">Brito Bikes &copy; 2026</p>
+
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <p class="font-semibold text-slate-700">Brito Bikes &copy; 2026</p>
+        <p class="mt-1">Como afiliado, podemos receber comissões por compras qualificadas sem custo extra para você.</p>
+      </div>
+      <button onclick="openAdminGate()" class="text-slate-400 hover:text-emerald-600 underline">Área do Administrador</button>
+    </div>
   </footer>
-</body>
-</html>
-  <!-- MODAL DE LOGIN DO ADMINISTRADOR -->
-  <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
       <div class="flex justify-between items-center mb-4">
         <h3 class="text-lg font-bold text-slate-900">Acesso Restrito</h3>
@@ -47,32 +69,27 @@
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">E-mail de Administrador</label>
-          <input type="email" id="adminEmail" required placeholder="seu-email@exemplo.com"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-emerald-500 outline-none" />
+          <input type="email" id="adminEmail" required placeholder="seu-email@exemplo.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Senha</label>
-          <input type="password" id="adminPassword" required placeholder="••••••••"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:border-emerald-500 outline-none" />
+          <input type="password" id="adminPassword" required placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
         </div>
-        <button type="submit" id="loginBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-          Entrar no Painel
-        </button>
+        <button type="submit" id="loginBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Entrar no Painel</button>
       </form>
     </div>
   </div>
 
-  <!-- PAINEL ADMINISTRATIVO -->
   <div id="adminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-slate-200 mb-5">
         <div>
           <h3 class="text-xl font-extrabold text-slate-900">Painel Administrativo</h3>
-          <p class="text-xs text-emerald-600 font-medium">Conectado na nuvem — alterações aparecem imediatamente no site</p>
+          <p class="text-xs text-emerald-600 font-medium">Conectado na nuvem — alterações aparecem imediatamente</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="logoutAdmin()" class="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition">Sair</button>
-          <button onclick="closeModal('adminModal')" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Fechar</button>
+          <button onclick="logoutAdmin()" class="px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 rounded-lg">Sair</button>
+          <button onclick="closeModal('adminModal')" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg">Fechar</button>
         </div>
       </div>
 
@@ -86,45 +103,38 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nome do Produto *</label>
-            <input type="text" id="prodName" required placeholder="Ex: Capacete Ciclismo"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+            <input type="text" id="prodName" required placeholder="Ex: Capacete Ciclismo" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria *</label>
-            <input type="text" id="prodCategory" required placeholder="Ex: Bicicletas, Acessórios"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+            <input type="text" id="prodCategory" required placeholder="Ex: Bicicletas, Acessórios" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Preço Atual (R$) *</label>
-            <input type="number" step="0.01" id="prodPrice" required placeholder="199.90"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+            <input type="number" step="0.01" id="prodPrice" required placeholder="199.90" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Preço Antigo (Opcional)</label>
-            <input type="number" step="0.01" id="prodOldPrice" placeholder="289.90"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+            <input type="number" step="0.01" id="prodOldPrice" placeholder="289.90" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Cupom (Opcional)</label>
-            <input type="text" id="prodCoupon" placeholder="Ex: BRITO10"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm uppercase outline-none focus:border-emerald-500" />
+            <input type="text" id="prodCoupon" placeholder="Ex: BRITO10" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm uppercase outline-none focus:border-emerald-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Link de Afiliado *</label>
-            <input type="url" id="prodLink" required placeholder="https://meli.la..."
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+            <input type="url" id="prodLink" required placeholder="https://meli.la..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">URL da Imagem ou Foto *</label>
             <div class="flex gap-2">
-              <input type="text" id="prodImage" required placeholder="https://..."
-                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
+              <input type="text" id="prodImage" required placeholder="https://..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500" />
               <label class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold flex items-center shrink-0">
                 Foto
                 <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
@@ -135,18 +145,15 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição Personalizada *</label>
-          <textarea id="prodDesc" rows="2" required placeholder="Destaque os pontos fortes da oferta..."
-            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500"></textarea>
+          <textarea id="prodDesc" rows="2" required placeholder="Destaque os pontos fortes da oferta..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-emerald-500"></textarea>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
           <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" id="prodFeatured" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500" />
+            <input type="checkbox" id="prodFeatured" class="w-4 h-4 text-emerald-600 rounded" />
             <span class="text-sm font-medium text-slate-700">Marcar como Oferta em Destaque</span>
           </label>
-          <button type="submit" id="saveProdBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow-sm transition">
-            Salvar Oferta
-          </button>
+          <button type="submit" id="saveProdBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow-sm transition">Salvar Oferta</button>
         </div>
       </form>
 
@@ -327,3 +334,4 @@
     document.getElementById("productForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("saveProdBtn"); btn.textContent = "Salvando..."; btn.disabled = true;
+  
