@@ -6,562 +6,559 @@
 <title>BRITO BIKES - Oficina & Achadinhos de Ciclismo</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --bg: #0b111e;
-    --card: #151e30;
-    --card-border: #22304a;
-    --primary: #f97316;
-    --primary-hover: #ea580c;
-    --text: #f8fafc;
-    --text-muted: #94a3b8;
-    --input-bg: #0f172a;
-    --green: #16a34a;
-    --blue: #0284c7;
-    --insta: #e1306c;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
-  .top-banner { background: #431407; color: #fdba74; text-align: center; padding: 8px 16px; font-size: 13px; font-weight: 500; border-bottom: 1px solid #7c2d12; }
-  header { padding: 20px 16px 12px; max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
-  .logo-box { width: 46px; height: 46px; background: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #fff; cursor: pointer; user-select: none; flex-shrink: 0; }
-  .brand-info h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
-  .brand-info p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
-  .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-  .community-section { margin: 14px 0 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-  .comm-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--card-border); transition: 0.2s; }
-  .comm-btn.disabled { background: var(--card); color: var(--text-muted); pointer-events: none; opacity: 0.7; }
-  .comm-btn.wpp-active { background: var(--green); color: #fff; border-color: var(--green); }
-  .comm-btn.tg-active { background: var(--blue); color: #fff; border-color: var(--blue); }
-  .comm-btn.ig-active { background: var(--insta); color: #fff; border-color: var(--insta); }
-  .section-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
-  .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; scrollbar-width: none; }
-  .filters::-webkit-scrollbar { display: none; }
-  .filter-btn { background: var(--card); color: var(--text-muted); border: 1px solid var(--card-border); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
-  .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background-color: #0b1120; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-banner { background: #7c2d12; color: #ffedd5; text-align: center; padding: 8px 12px; font-size: 13px; font-weight: 500; display: none; }
+  header { background: #0f172a; border-bottom: 1px solid #1e293b; padding: 14px 16px; position: sticky; top: 0; z-index: 40; }
+  .header-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .logo-box { width: 42px; height: 42px; background: #ea580c; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #fff; cursor: pointer; user-select: none; flex-shrink: 0; }
+  .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #f8fafc; }
+  .brand-sub { font-size: 12px; color: #94a3b8; }
+  main { max-width: 960px; width: 100%; margin: 0 auto; padding: 18px 16px 40px; flex: 1; }
+  .community-section { margin-bottom: 22px; }
+  .section-label { font-size: 13px; font-weight: 600; color: #94a3b8; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .community-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+  .comm-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid #1e293b; transition: 0.2s; }
+  .comm-disabled { background: #1e293b; color: #64748b; pointer-events: none; cursor: not-allowed; }
+  .comm-wa { background: #16a34a; color: #fff; border-color: #15803d; }
+  .comm-tg { background: #0284c7; color: #fff; border-color: #0369a1; }
+  .comm-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: #fff; border: none; }
+  .vitrine-title { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-btn { background: #1e293b; color: #cbd5e1; border: none; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .cat-btn.active { background: #ea580c; color: #fff; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
-  .card-img-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .card-img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
-  .badge-cat { position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 12px; backdrop-filter: blur(4px); }
-  .badge-discount { position: absolute; top: 10px; right: 10px; background: #16a34a; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
-  .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
-  .card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.35; }
-  .price-box { margin-bottom: 12px; }
-  .old-price { font-size: 13px; color: var(--text-muted); text-decoration: line-through; display: block; margin-bottom: 2px; }
-  .cur-price { font-size: 20px; font-weight: 800; color: var(--primary); }
-  .coupon-box { background: rgba(249, 115, 22, 0.12); border: 1px dashed var(--primary); border-radius: 8px; padding: 7px 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .coupon-code { font-size: 12px; font-weight: 700; color: #fdba74; letter-spacing: 0.5px; }
-  .copy-btn { background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
-  .offer-btn { margin-top: auto; display: block; width: 100%; background: var(--primary); color: #fff; text-align: center; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 14px; transition: 0.2s; }
-  .offer-btn:hover { background: var(--primary-hover); }
-  footer { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 36px; padding: 0 16px; }
-  .empty-state { text-align: center; color: var(--text-muted); padding: 40px 16px; font-size: 14px; grid-column: 1 / -1; }
-
-  /* Modal & Admin */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; overflow-y: auto; }
-  .modal-backdrop.open { display: flex; }
-  .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; width: 100%; max-width: 440px; padding: 20px; max-height: 90vh; overflow-y: auto; }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .card { background: #161e31; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .card-img-wrap { position: relative; background: #e2e8f0; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .card-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+  .badge-cat { position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.85); color: #f8fafc; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .badge-off { position: absolute; top: 10px; right: 10px; background: #16a34a; color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+  .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+  .card-title { font-size: 14px; font-weight: 700; color: #f8fafc; margin-bottom: 8px; line-height: 1.35; }
+  .price-old { font-size: 12px; color: #94a3b8; text-decoration: line-through; min-height: 16px; }
+  .price-now { font-size: 20px; font-weight: 800; color: #f97316; margin-bottom: 10px; }
+  .coupon-box { background: #0f172a; border: 1px dashed #f97316; border-radius: 8px; padding: 6px 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .coupon-code { font-weight: 700; color: #fdba74; letter-spacing: 0.5px; }
+  .copy-btn { background: #ea580c; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .buy-btn { margin-top: auto; display: block; text-align: center; background: #ea580c; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 11px; border-radius: 10px; }
+  footer { text-align: center; padding: 18px; font-size: 12px; color: #64748b; border-top: 1px solid #1e293b; }
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+  .modal-box { background: #161e31; border: 1px solid #334155; border-radius: 16px; width: 100%; max-width: 460px; padding: 18px; max-height: 92vh; overflow-y: auto; }
+  .modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 8px; }
   .tabs { display: flex; gap: 8px; }
-  .tab-btn { background: var(--input-bg); color: var(--text-muted); border: 1px solid var(--card-border); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab-btn { background: #0f172a; color: #94a3b8; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tab-btn.active { background: #ea580c; color: #fff; border-color: #ea580c; }
   .close-btn { background: none; border: none; color: #f87171; font-weight: 700; font-size: 14px; cursor: pointer; }
-  .form-group { margin-bottom: 12px; }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
-  input, select { width: 100%; background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
-  input:focus, select:focus { border-color: var(--primary); }
-  .gallery-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #1e293b; border: 1px dashed #475569; color: #f8fafc; padding: 11px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .helper-text { font-size: 11px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
-  .preview-box { margin-top: 8px; display: none; text-align: center; background: #fff; border-radius: 8px; padding: 6px; }
-  .preview-box img { max-height: 120px; max-width: 100%; object-fit: contain; }
-  .save-btn { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
-  .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  .admin-list { margin-top: 18px; border-top: 1px solid var(--card-border); padding-top: 14px; }
-  .admin-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--input-bg); padding: 10px; border-radius: 8px; margin-bottom: 8px; }
-  .admin-item-info { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .del-btn { background: #dc2626; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 5px; }
+  .field input, .field select { width: 100%; background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .gallery-btn { width: 100%; background: #1e293b; border: 1px dashed #64748b; color: #f8fafc; padding: 11px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; display: block; }
+  .hint { font-size: 11px; color: #94a3b8; margin: 5px 0 8px; }
+  .preview-img { max-height: 110px; border-radius: 8px; margin-top: 8px; display: none; border: 1px solid #334155; }
+  .submit-btn { width: 100%; background: #ea580c; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .cancel-edit-btn { width: 100%; background: #334155; color: #f8fafc; border: none; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px; display: none; }
+  .admin-list { margin-top: 18px; border-top: 1px solid #334155; padding-top: 12px; }
+  .admin-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+  .admin-item-title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .edit-btn { background: #0284c7; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .del-btn { background: #dc2626; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .switch-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
 </style>
 </head>
 <body>
 
-<div class="top-banner" id="topBanner">Bem-vindo à Brito Bikes!</div>
+<div id="topBanner" class="top-banner"></div>
 
 <header>
-  <div class="logo-box" id="logoTrigger" title="Brito Bikes">B</div>
-  <div class="brand-info">
-    <h1>BRITO BIKES</h1>
-    <p>Oficina & Achadinhos de Ciclismo</p>
+  <div class="header-inner">
+    <div id="logoBtn" class="logo-box" title="Brito Bikes">B</div>
+    <div>
+      <div class="brand-title">BRITO BIKES</div>
+      <div class="brand-sub">Oficina & Achadinhos de Ciclismo</div>
+    </div>
   </div>
 </header>
 
-<div class="container">
-  <div class="community-section">
-    <a id="btnWpp" href="#" target="_blank" class="comm-btn disabled">WhatsApp (Em breve)</a>
-    <a id="btnTg" href="#" target="_blank" class="comm-btn disabled">Telegram (Em breve)</a>
-    <a id="btnIg" href="#" target="_blank" class="comm-btn disabled">Instagram (Em breve)</a>
+<main>
+  <section class="community-section">
+    <div class="section-label">Grupos & Contato Oficial</div>
+    <div class="community-grid">
+      <a id="btnWa" href="#" target="_blank" rel="noopener" class="comm-btn comm-disabled">WhatsApp (Em breve)</a>
+      <a id="btnTg" href="#" target="_blank" rel="noopener" class="comm-btn comm-disabled">Telegram (Em breve)</a>
+      <a id="btnIg" href="#" target="_blank" rel="noopener" class="comm-btn comm-disabled">Instagram (Em breve)</a>
+    </div>
+  </section>
+
+  <h1 class="vitrine-title">Vitrine de Peças & Bikes</h1>
+
+  <div class="cats" id="catBar">
+    <button class="cat-btn active" data-cat="Todos">Todos</button>
+    <button class="cat-btn" data-cat="Peças">Peças</button>
+    <button class="cat-btn" data-cat="Bikes">Bikes</button>
+    <button class="cat-btn" data-cat="Acessórios">Acessórios</button>
+    <button class="cat-btn" data-cat="Ferramentas">Ferramentas</button>
   </div>
 
-  <h2 class="section-title">Vitrine de Peças & Bikes</h2>
+  <div id="grid" class="grid"></div>
+</main>
 
-  <div class="filters" id="categoryFilters">
-    <button class="filter-btn active" data-cat="Todos">Todos</button>
-    <button class="filter-btn" data-cat="Peças">Peças</button>
-    <button class="filter-btn" data-cat="Bikes">Bikes</button>
-    <button class="filter-btn" data-cat="Acessórios">Acessórios</button>
-    <button class="filter-btn" data-cat="Ferramentas">Ferramentas</button>
-  </div>
-
-  <div class="grid" id="productsGrid">
-    <div class="empty-state">Carregando ofertas...</div>
-  </div>
-</div>
-
-<footer>
-  BRITO BIKES &copy; 2026 - Todos os direitos reservados
-</footer>
+<footer>BRITO BIKES © 2026 - Todos os direitos reservados</footer>
 
 <!-- Modal Login -->
-<div class="modal-backdrop" id="loginModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3 style="font-size:16px;">Acesso Restrito</h3>
-      <button class="close-btn" onclick="closeModals()">Fechar &times;</button>
+<div id="loginModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-top">
+      <strong>Acesso Restrito</strong>
+      <button class="close-btn" onclick="closeModals()">Fechar ×</button>
     </div>
-    <div class="form-group">
+    <div class="field">
       <label>E-mail</label>
       <input type="email" id="loginEmail" placeholder="seu@email.com">
     </div>
-    <div class="form-group">
+    <div class="field">
       <label>Senha</label>
       <input type="password" id="loginPass" placeholder="••••••••">
     </div>
-    <button class="save-btn" id="btnLogin" onclick="doLogin()">Entrar no Painel</button>
+    <button class="submit-btn" onclick="doLogin()">Entrar</button>
   </div>
 </div>
 
 <!-- Modal Admin -->
-<div class="modal-backdrop" id="adminModal">
-  <div class="modal">
-    <div class="modal-header">
+<div id="adminModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-top">
       <div class="tabs">
-        <button class="tab-btn active" id="tabBtnAds" onclick="switchTab('ads')">Anúncios</button>
-        <button class="tab-btn" id="tabBtnCfg" onclick="switchTab('cfg')">Configurações do Site</button>
+        <button id="tabBtnOfertas" class="tab-btn active" onclick="switchTab('ofertas')">Anúncios</button>
+        <button id="tabBtnConfig" class="tab-btn" onclick="switchTab('config')">Configurações do Site</button>
       </div>
-      <button class="close-btn" onclick="doLogout()">Sair &times;</button>
+      <button class="close-btn" onclick="doLogout()">Sair ×</button>
     </div>
 
-    <!-- Aba Anuncios -->
-    <div id="tabAds">
-      <div class="form-group">
+    <!-- Tab Ofertas -->
+    <div id="tabOfertas">
+      <input type="hidden" id="editId" value="">
+      <div class="field">
         <label>Título do Produto / Bike</label>
-        <input type="text" id="prodTitle" placeholder="Ex: Câmbio Traseiro Shimano Tourney">
+        <input type="text" id="pTitulo" placeholder="Ex: Câmbio Traseiro Shimano Tourney">
       </div>
-      <div class="form-row">
-        <div class="form-group">
+      <div class="row-2">
+        <div class="field">
           <label>Preço Antes (Opcional)</label>
-          <input type="text" id="prodOldPrice" placeholder="Ex: 1229,00">
+          <input type="text" id="pPrecoAntigo" placeholder="Ex: 1229,00">
         </div>
-        <div class="form-group">
+        <div class="field">
           <label>Preço Atual (Ex: 89,90)</label>
-          <input type="text" id="prodPrice" placeholder="Ex: 1043,13">
+          <input type="text" id="pPreco" placeholder="Ex: 1043,13">
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-group">
+      <div class="row-2">
+        <div class="field">
           <label>Categoria</label>
-          <select id="prodCat">
+          <select id="pCat">
             <option value="Peças">Peças</option>
             <option value="Bikes">Bikes</option>
             <option value="Acessórios">Acessórios</option>
             <option value="Ferramentas">Ferramentas</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="field">
           <label>Cupom (Opcional)</label>
-          <input type="text" id="prodCoupon" placeholder="Ex: BIKE10">
+          <input type="text" id="pCupom" placeholder="Ex: BIKE10">
         </div>
       </div>
-      <div class="form-group">
+      <div class="field">
         <label>Foto do Produto (Galeria/Recorte OU Link)</label>
-        <input type="file" id="prodFile" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
-        <button type="button" class="gallery-btn" onclick="document.getElementById('prodFile').click()">
-          &#128193; Abrir Galeria / Escolher Foto
-        </button>
-        <p class="helper-text">Otimizada em alta nitidez sem pesar o seu plano gratuito.</p>
-        <input type="text" id="prodImgUrl" placeholder="Ou cole o link da imagem (https://...)" style="margin-top:8px;" oninput="previewUrl(this.value)">
-        <div class="preview-box" id="imgPreviewBox">
-          <img id="imgPreview" src="" alt="Prévia">
-        </div>
+        <label for="pFile" class="gallery-btn">📁 Abrir Galeria / Escolher Foto</label>
+        <input type="file" id="pFile" accept="image/*" style="display:none" onchange="handleFile(this)">
+        <div class="hint">Otimizada em alta nitidez sem pesar o seu plano gratuito.</div>
+        <input type="text" id="pImgUrl" placeholder="Ou cole o link da imagem (https://...)" oninput="previewUrl(this.value)">
+        <img id="imgPreview" class="preview-img" alt="Prévia">
       </div>
-      <div class="form-group">
+      <div class="field">
         <label>Link de Afiliado / Contato</label>
-        <input type="text" id="prodLink" placeholder="https://mercadolivre.com/...">
+        <input type="text" id="pLink" placeholder="https://mercadolivre.com/...">
       </div>
-      <button class="save-btn" id="btnSaveProd" onclick="saveProduct()">Salvar Anúncio</button>
+      <button id="btnSaveOferta" class="submit-btn" onclick="saveOferta()">Salvar Anúncio</button>
+      <button id="btnCancelEdit" class="cancel-edit-btn" onclick="resetForm()">Cancelar Edição</button>
 
       <div class="admin-list">
-        <label style="margin-bottom:8px;">Anúncios Cadastrados</label>
-        <div id="adminProductsList"><p class="helper-text">Nenhum anúncio na lista.</p></div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;">Anúncios Cadastrados</div>
+        <div id="adminOfertasList"></div>
       </div>
     </div>
 
-    <!-- Aba Configuracoes -->
-    <div id="tabCfg" style="display:none;">
-      <div class="form-group">
-        <label>Aviso do Topo</label>
-        <input type="text" id="cfgBanner" placeholder="Bem-vindo à Brito Bikes!">
+    <!-- Tab Config -->
+    <div id="tabConfig" style="display:none">
+      <div class="field">
+        <label>Aviso no Topo do Site</label>
+        <input type="text" id="cAviso" placeholder="Ex: Bem-vindo à Brito Bikes!">
       </div>
-      <div class="form-group">
-        <label>Link do Grupo WhatsApp (deixe vazio para "Em breve")</label>
-        <input type="text" id="cfgWpp" placeholder="https://chat.whatsapp.com/...">
+      <div class="field">
+        <label>Link do Grupo WhatsApp</label>
+        <input type="text" id="cWaUrl" placeholder="https://chat.whatsapp.com/...">
+        <div class="switch-row">
+          <input type="checkbox" id="cWaAtivo" style="width:auto">
+          <label for="cWaAtivo" style="margin:0">Ativar botão do WhatsApp</label>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Link do Grupo Telegram (deixe vazio para "Em breve")</label>
-        <input type="text" id="cfgTg" placeholder="https://t.me/...">
+      <div class="field">
+        <label>Link do Grupo / Canal Telegram</label>
+        <input type="text" id="cTgUrl" placeholder="https://t.me/...">
       </div>
-      <div class="form-group">
-        <label>Link do Instagram (deixe vazio para "Em breve")</label>
-        <input type="text" id="cfgIg" placeholder="https://instagram.com/britobikes">
+      <div class="field">
+        <label>Link do Instagram (@BritoBikes)</label>
+        <input type="text" id="cIgUrl" placeholder="https://instagram.com/...">
       </div>
-      <button class="save-btn" id="btnSaveCfg" onclick="saveConfig()">Salvar Configurações</button>
+      <button id="btnSaveConfig" class="submit-btn" onclick="saveConfig()">Salvar Configurações</button>
     </div>
   </div>
 </div>
 
 <script>
-const SUPABASE_URL = 'https://zzdakahjjtonszzguius.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_TacjJgJ-WHG4qXEC5PDjJA_DJ25s5bE';
+const SUPABASE_URL = "https://zzdakahjjtonszzguius.supabase.co";
+const SUPABASE_KEY = "sb_publishable_TacjJgJ-WHG4qXEC5PDjJA_DJ25s5bE";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let allProducts = [];
-let currentCategory = 'Todos';
-let processedImageBase64 = '';
-let logoClicks = 0;
-let clickTimer = null;
+let allOfertas = [];
+let currentCat = "Todos";
+let compressedBase64 = "";
 
-document.getElementById('logoTrigger').addEventListener('click', () => {
-  logoClicks++;
+// Acesso secreto: 5 cliques no logo ou #config
+let clicks = 0, clickTimer;
+document.getElementById("logoBtn").addEventListener("click", () => {
+  clicks++;
   clearTimeout(clickTimer);
-  clickTimer = setTimeout(() => { logoClicks = 0; }, 2000);
-  if (logoClicks >= 5) {
-    logoClicks = 0;
+  clickTimer = setTimeout(() => { clicks = 0; }, 1800);
+  if (clicks >= 5) {
+    clicks = 0;
     openAdminFlow();
   }
 });
-
-if (window.location.hash === '#config') {
-  openAdminFlow();
-}
+if (window.location.hash === "#config") openAdminFlow();
 
 async function openAdminFlow() {
   const { data: { session } } = await sb.auth.getSession();
   if (session) {
-    document.getElementById('adminModal').classList.add('open');
-    renderAdminList();
+    document.getElementById("adminModal").style.display = "flex";
+    loadAdminData();
   } else {
-    document.getElementById('loginModal').classList.add('open');
+    document.getElementById("loginModal").style.display = "flex";
   }
 }
-
 function closeModals() {
-  document.getElementById('loginModal').classList.remove('open');
-  document.getElementById('adminModal').classList.remove('open');
+  document.getElementById("loginModal").style.display = "none";
+  document.getElementById("adminModal").style.display = "none";
 }
-
 async function doLogin() {
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPass').value;
-  if (!email || !password) return alert('Preencha e-mail e senha.');
-  const btn = document.getElementById('btnLogin');
-  btn.disabled = true;
-  btn.textContent = 'Entrando...';
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPass").value;
   const { error } = await sb.auth.signInWithPassword({ email, password });
-  btn.disabled = false;
-  btn.textContent = 'Entrar no Painel';
-  if (error) return alert('Erro ao entrar: ' + error.message);
+  if (error) return alert("Erro no login: " + error.message);
   closeModals();
-  document.getElementById('adminModal').classList.add('open');
-  renderAdminList();
+  document.getElementById("adminModal").style.display = "flex";
+  loadAdminData();
 }
-
 async function doLogout() {
   await sb.auth.signOut();
   closeModals();
 }
-
 function switchTab(tab) {
-  document.getElementById('tabAds').style.display = tab === 'ads' ? 'block' : 'none';
-  document.getElementById('tabCfg').style.display = tab === 'cfg' ? 'block' : 'none';
-  document.getElementById('tabBtnAds').classList.toggle('active', tab === 'ads');
-  document.getElementById('tabBtnCfg').classList.toggle('active', tab === 'cfg');
+  document.getElementById("tabOfertas").style.display = tab === "ofertas" ? "block" : "none";
+  document.getElementById("tabConfig").style.display = tab === "config" ? "block" : "none";
+  document.getElementById("tabBtnOfertas").classList.toggle("active", tab === "ofertas");
+  document.getElementById("tabBtnConfig").classList.toggle("active", tab === "config");
 }
 
-function parsePriceValue(str) {
-  if (!str) return 0;
-  let clean = str.toString().replace(/R\$/gi, '').trim();
-  if (clean.includes(',') && clean.includes('.')) {
-    clean = clean.replace(/\./g, '').replace(',', '.');
-  } else if (clean.includes(',')) {
-    clean = clean.replace(',', '.');
+function parsePrice(str) {
+  if (!str) return NaN;
+  const clean = String(str).replace(/[^\d,\.]/g, "").replace(/\./g, "").replace(",", ".");
+  return parseFloat(clean);
+}
+function formatMoney(str) {
+  if (!str) return "";
+  const s = String(str).trim();
+  return s.startsWith("R$") ? s : "R$ " + s;
+}
+
+async function loadConfig() {
+  const { data } = await sb.from("config_site").select("*").eq("id", 1).single();
+  if (!data) return;
+  const banner = document.getElementById("topBanner");
+  if (data.aviso_topo && data.aviso_topo.trim()) {
+    banner.textContent = data.aviso_topo;
+    banner.style.display = "block";
+  } else {
+    banner.style.display = "none";
   }
-  const num = parseFloat(clean);
-  return isNaN(num) ? 0 : num;
-}
-
-function calcDiscountPercent(oldStr, curStr) {
-  const oldVal = parsePriceValue(oldStr);
-  const curVal = parsePriceValue(curStr);
-  if (oldVal > curVal && curVal > 0) {
-    const pct = Math.round(((oldVal - curVal) / oldVal) * 100);
-    return pct > 0 ? pct : 0;
+  const btnWa = document.getElementById("btnWa");
+  if (data.whatsapp_ativo && data.whatsapp_url && data.whatsapp_url.trim()) {
+    btnWa.href = data.whatsapp_url.trim();
+    btnWa.textContent = "Grupo WhatsApp";
+    btnWa.className = "comm-btn comm-wa";
+  } else {
+    btnWa.href = "#";
+    btnWa.textContent = "WhatsApp (Em breve)";
+    btnWa.className = "comm-btn comm-disabled";
   }
-  return 0;
+  const btnTg = document.getElementById("btnTg");
+  if (data.telegram_url && data.telegram_url.trim()) {
+    btnTg.href = data.telegram_url.trim();
+    btnTg.textContent = "Grupo Telegram";
+    btnTg.className = "comm-btn comm-tg";
+  } else {
+    btnTg.href = "#";
+    btnTg.textContent = "Telegram (Em breve)";
+    btnTg.className = "comm-btn comm-disabled";
+  }
+  const btnIg = document.getElementById("btnIg");
+  if (data.instagram_url && data.instagram_url.trim()) {
+    btnIg.href = data.instagram_url.trim();
+    btnIg.textContent = "Instagram";
+    btnIg.className = "comm-btn comm-ig";
+  } else {
+    btnIg.href = "#";
+    btnIg.textContent = "Instagram (Em breve)";
+    btnIg.className = "comm-btn comm-disabled";
+  }
+  document.getElementById("cAviso").value = data.aviso_topo || "";
+  document.getElementById("cWaUrl").value = data.whatsapp_url || "";
+  document.getElementById("cWaAtivo").checked = !!data.whatsapp_ativo;
+  document.getElementById("cTgUrl").value = data.telegram_url || "";
+  document.getElementById("cIgUrl").value = data.instagram_url || "";
 }
 
-function formatPriceDisplay(str) {
-  if (!str) return '';
-  const clean = str.toString().trim();
-  return clean.toUpperCase().startsWith('R$') ? clean : 'R$ ' + clean;
+async function saveConfig() {
+  const btn = document.getElementById("btnSaveConfig");
+  btn.textContent = "Salvando...";
+  const payload = {
+    id: 1,
+    aviso_topo: document.getElementById("cAviso").value.trim(),
+    whatsapp_url: document.getElementById("cWaUrl").value.trim(),
+    whatsapp_ativo: document.getElementById("cWaAtivo").checked,
+    telegram_url: document.getElementById("cTgUrl").value.trim(),
+    instagram_url: document.getElementById("cIgUrl").value.trim()
+  };
+  const { error } = await sb.from("config_site").upsert(payload);
+  btn.textContent = "Salvar Configurações";
+  if (error) return alert("Erro ao salvar configurações: " + error.message);
+  alert("Configurações atualizadas!");
+  loadConfig();
 }
 
-function handleImageUpload(e) {
-  const file = e.target.files[0];
+async function loadOfertas() {
+  const { data } = await sb.from("ofertas").select("*").order("id", { ascending: false });
+  allOfertas = data || [];
+  renderVitrine();
+  renderAdminList();
+}
+
+function renderVitrine() {
+  const grid = document.getElementById("grid");
+  const list = currentCat === "Todos" ? allOfertas : allOfertas.filter(i => i.categoria === currentCat);
+  if (!list.length) {
+    grid.innerHTML = '<div style="color:#94a3b8;font-size:14px;">Nenhum anúncio cadastrado ainda.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(item => {
+    const oldVal = parsePrice(item.preco_antigo);
+    const newVal = parsePrice(item.preco);
+    let badgeOff = "";
+    if (!isNaN(oldVal) && !isNaN(newVal) && oldVal > newVal) {
+      const pct = Math.round(((oldVal - newVal) / oldVal) * 100);
+      if (pct > 0) badgeOff = `<span class="badge-off">-${pct}% OFF</span>`;
+    }
+    const oldHtml = item.preco_antigo ? `<div class="price-old">${formatMoney(item.preco_antigo)}</div>` : `<div class="price-old"></div>`;
+    const cupomHtml = item.cupom ? `<div class="coupon-box"><span>Cupom: <span class="coupon-code">${item.cupom}</span></span><button class="copy-btn" onclick="copyCupom('${item.cupom.replace(/'/g, "")}', this)">Copiar</button></div>` : "";
+    const imgSrc = item.imagem || "https://via.placeholder.com/400x400?text=Brito+Bikes";
+    return `
+      <div class="card">
+        <div class="card-img-wrap">
+          <span class="badge-cat">${item.categoria || "Peças"}</span>
+          ${badgeOff}
+          <img src="${imgSrc}" alt="${item.titulo}" loading="lazy">
+        </div>
+        <div class="card-body">
+          <div class="card-title">${item.titulo}</div>
+          ${oldHtml}
+          <div class="price-now">${formatMoney(item.preco)}</div>
+          ${cupomHtml}
+          <a href="${item.link || "#"}" target="_blank" rel="noopener" class="buy-btn">Ver Oferta / Comprar</a>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function copyCupom(code, btn) {
+  navigator.clipboard.writeText(code);
+  const orig = btn.textContent;
+  btn.textContent = "Copiado!";
+  setTimeout(() => btn.textContent = orig, 1500);
+}
+
+document.querySelectorAll(".cat-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentCat = btn.dataset.cat;
+    renderVitrine();
+  });
+});
+
+function handleFile(input) {
+  const file = input.files && input.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(ev) {
+  reader.onload = e => {
     const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const MAX_DIM = 900;
-      let w = img.width;
-      let h = img.height;
-      if (w > MAX_DIM || h > MAX_DIM) {
-        if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
-        else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+    img.onload = () => {
+      const maxDim = 900;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+        else { w = Math.round(w * (maxDim / h)); h = maxDim; }
       }
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, h);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, w, h);
-      processedImageBase64 = canvas.toDataURL('image/webp', 0.88);
-      if (!processedImageBase64.startsWith('data:image/webp')) {
-        processedImageBase64 = canvas.toDataURL('image/jpeg', 0.88);
-      }
-      document.getElementById('prodImgUrl').value = '';
-      showPreview(processedImageBase64);
+      compressedBase64 = canvas.toDataURL("image/jpeg", 0.88);
+      document.getElementById("pImgUrl").value = "";
+      const prev = document.getElementById("imgPreview");
+      prev.src = compressedBase64;
+      prev.style.display = "block";
     };
-    img.src = ev.target.result;
+    img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 }
 
-function previewUrl(url) {
-  processedImageBase64 = '';
-  if (url && url.trim().startsWith('http')) showPreview(url.trim());
-  else document.getElementById('imgPreviewBox').style.display = 'none';
+function previewUrl(val) {
+  compressedBase64 = "";
+  const prev = document.getElementById("imgPreview");
+  if (val && val.trim().startsWith("http")) {
+    prev.src = val.trim();
+    prev.style.display = "block";
+  } else {
+    prev.style.display = "none";
+  }
 }
 
-function showPreview(src) {
-  document.getElementById('imgPreview').src = src;
-  document.getElementById('imgPreviewBox').style.display = 'block';
+function editOferta(id) {
+  const item = allOfertas.find(o => o.id === id);
+  if (!item) return;
+  document.getElementById("editId").value = item.id;
+  document.getElementById("pTitulo").value = item.titulo || "";
+  document.getElementById("pPrecoAntigo").value = item.preco_antigo || "";
+  document.getElementById("pPreco").value = item.preco || "";
+  document.getElementById("pCat").value = item.categoria || "Peças";
+  document.getElementById("pCupom").value = item.cupom || "";
+  document.getElementById("pLink").value = item.link || "";
+  compressedBase64 = "";
+  const prev = document.getElementById("imgPreview");
+  if (item.imagem && item.imagem.startsWith("data:")) {
+    compressedBase64 = item.imagem;
+    document.getElementById("pImgUrl").value = "";
+    prev.src = item.imagem;
+    prev.style.display = "block";
+  } else {
+    document.getElementById("pImgUrl").value = item.imagem || "";
+    if (item.imagem) {
+      prev.src = item.imagem;
+      prev.style.display = "block";
+    } else {
+      prev.style.display = "none";
+    }
+  }
+  document.getElementById("btnSaveOferta").textContent = "Atualizar Anúncio";
+  document.getElementById("btnCancelEdit").style.display = "block";
+  document.getElementById("adminModal").querySelector(".modal-box").scrollTop = 0;
 }
 
-async function saveProduct() {
-  const titulo = document.getElementById('prodTitle').value.trim();
-  const preco_antigo = document.getElementById('prodOldPrice').value.trim();
-  const preco = document.getElementById('prodPrice').value.trim();
-  const categoria = document.getElementById('prodCat').value;
-  const cupom = document.getElementById('prodCoupon').value.trim().toUpperCase();
-  const link = document.getElementById('prodLink').value.trim();
-  const imagem = processedImageBase64 || document.getElementById('prodImgUrl').value.trim();
+function resetForm() {
+  document.getElementById("editId").value = "";
+  document.getElementById("pTitulo").value = "";
+  document.getElementById("pPrecoAntigo").value = "";
+  document.getElementById("pPreco").value = "";
+  document.getElementById("pCat").value = "Peças";
+  document.getElementById("pCupom").value = "";
+  document.getElementById("pImgUrl").value = "";
+  document.getElementById("pFile").value = "";
+  document.getElementById("pLink").value = "";
+  compressedBase64 = "";
+  document.getElementById("imgPreview").style.display = "none";
+  document.getElementById("btnSaveOferta").textContent = "Salvar Anúncio";
+  document.getElementById("btnCancelEdit").style.display = "none";
+}
 
-  if (!titulo || !preco) return alert('Preencha pelo menos o Título e o Preço Atual.');
+async function saveOferta() {
+  const editId = document.getElementById("editId").value;
+  const titulo = document.getElementById("pTitulo").value.trim();
+  const preco = document.getElementById("pPreco").value.trim();
+  const preco_antigo = document.getElementById("pPrecoAntigo").value.trim();
+  const categoria = document.getElementById("pCat").value;
+  const cupom = document.getElementById("pCupom").value.trim().toUpperCase();
+  const link = document.getElementById("pLink").value.trim();
+  const imagem = compressedBase64 || document.getElementById("pImgUrl").value.trim();
 
-  const btn = document.getElementById('btnSaveProd');
-  btn.disabled = true;
-  btn.textContent = 'Salvando...';
+  if (!titulo || !preco) return alert("Preencha pelo menos o título e o preço atual.");
 
-  const { error } = await sb.from('ofertas').insert([{
-    titulo, preco, preco_antigo, categoria, cupom, link, imagem
-  }]);
+  const btn = document.getElementById("btnSaveOferta");
+  btn.textContent = "Salvando...";
 
-  btn.disabled = false;
-  btn.textContent = 'Salvar Anúncio';
-
-  if (error) {
-    return alert('Erro ao salvar anúncio: ' + error.message);
+  const payload = { titulo, preco, preco_antigo, categoria, cupom, link, imagem };
+  let res;
+  if (editId) {
+    res = await sb.from("ofertas").update(payload).eq("id", Number(editId));
+  } else {
+    res = await sb.from("ofertas").insert([payload]);
   }
 
-  document.getElementById('prodTitle').value = '';
-  document.getElementById('prodOldPrice').value = '';
-  document.getElementById('prodPrice').value = '';
-  document.getElementById('prodCoupon').value = '';
-  document.getElementById('prodImgUrl').value = '';
-  document.getElementById('prodLink').value = '';
-  document.getElementById('prodFile').value = '';
-  processedImageBase64 = '';
-  document.getElementById('imgPreviewBox').style.display = 'none';
+  btn.textContent = editId ? "Atualizar Anúncio" : "Salvar Anúncio";
+  if (res.error) return alert("Erro ao salvar anúncio: " + res.error.message);
 
-  await loadProducts();
-  renderAdminList();
+  resetForm();
+  loadOfertas();
 }
 
-async function deleteProduct(id) {
-  if (!confirm('Apagar este anúncio?')) return;
-  const { error } = await sb.from('ofertas').delete().eq('id', id);
-  if (error) return alert('Erro ao apagar: ' + error.message);
-  await loadProducts();
-  renderAdminList();
+async function deleteOferta(id) {
+  if (!confirm("Apagar este anúncio?")) return;
+  const { error } = await sb.from("ofertas").delete().eq("id", id);
+  if (error) return alert("Erro ao excluir: " + error.message);
+  if (document.getElementById("editId").value == id) resetForm();
+  loadOfertas();
 }
 
 function renderAdminList() {
-  const box = document.getElementById('adminProductsList');
-  if (!allProducts.length) {
-    box.innerHTML = '<p class="helper-text">Nenhum anúncio na lista.</p>';
+  const box = document.getElementById("adminOfertasList");
+  if (!allOfertas.length) {
+    box.innerHTML = '<div style="color:#94a3b8;font-size:12px;">Nenhum anúncio na lista.</div>';
     return;
   }
-  box.innerHTML = allProducts.map(p => `
+  box.innerHTML = allOfertas.map(o => `
     <div class="admin-item">
-      <div class="admin-item-info">${p.titulo} (${formatPriceDisplay(p.preco)})</div>
-      <button class="del-btn" onclick="deleteProduct(${p.id})">Excluir</button>
-    </div>
-  `).join('');
-}
-
-async function loadConfig() {
-  const { data } = await sb.from('config_site').select('*').eq('id', 1).single();
-  if (!data) return;
-
-  if (data.aviso_topo) {
-    document.getElementById('topBanner').textContent = data.aviso_topo;
-    document.getElementById('cfgBanner').value = data.aviso_topo;
-  }
-
-  setupCommButton('btnWpp', data.whatsapp_url, 'WhatsApp', 'wpp-active', 'cfgWpp');
-  setupCommButton('btnTg', data.telegram_url, 'Telegram', 'tg-active', 'cfgTg');
-  setupCommButton('btnIg', data.instagram_url, 'Instagram', 'ig-active', 'cfgIg');
-}
-
-function setupCommButton(btnId, url, label, activeClass, inputId) {
-  const btn = document.getElementById(btnId);
-  const cleanUrl = (url || '').trim();
-  if (inputId) document.getElementById(inputId).value = cleanUrl;
-  if (cleanUrl) {
-    btn.href = cleanUrl;
-    btn.textContent = 'Grupo ' + label;
-    if (label === 'Instagram') btn.textContent = 'Instagram Oficial';
-    btn.className = 'comm-btn ' + activeClass;
-  } else {
-    btn.href = '#';
-    btn.textContent = label + ' (Em breve)';
-    btn.className = 'comm-btn disabled';
-  }
-}
-
-async function saveConfig() {
-  const aviso_topo = document.getElementById('cfgBanner').value.trim() || 'Bem-vindo à Brito Bikes!';
-  const whatsapp_url = document.getElementById('cfgWpp').value.trim();
-  const telegram_url = document.getElementById('cfgTg').value.trim();
-  const instagram_url = document.getElementById('cfgIg').value.trim();
-
-  const btn = document.getElementById('btnSaveCfg');
-  btn.disabled = true;
-  btn.textContent = 'Salvando...';
-
-  const { error } = await sb.from('config_site').upsert({
-    id: 1,
-    aviso_topo,
-    whatsapp_url,
-    whatsapp_ativo: !!whatsapp_url,
-    telegram_url,
-    instagram_url
-  });
-
-  btn.disabled = false;
-  btn.textContent = 'Salvar Configurações';
-
-  if (error) return alert('Erro ao salvar configurações: ' + error.message);
-  await loadConfig();
-  alert('Configurações atualizadas!');
-}
-
-async function loadProducts() {
-  const { data, error } = await sb.from('ofertas').select('*').order('created_at', { ascending: false });
-  if (error) {
-    document.getElementById('productsGrid').innerHTML = '<div class="empty-state">Nenhum anúncio cadastrado ainda.</div>';
-    return;
-  }
-  allProducts = data || [];
-  renderProducts();
-}
-
-function copyCoupon(code, btn) {
-  navigator.clipboard.writeText(code);
-  const orig = btn.textContent;
-  btn.textContent = 'Copiado!';
-  setTimeout(() => { btn.textContent = orig; }, 1500);
-}
-
-function renderProducts() {
-  const grid = document.getElementById('productsGrid');
-  const filtered = currentCategory === 'Todos'
-    ? allProducts
-    : allProducts.filter(p => p.categoria === currentCategory);
-
-  if (!filtered.length) {
-    grid.innerHTML = '<div class="empty-state">Nenhum anúncio encontrado nesta categoria.</div>';
-    return;
-  }
-
-  grid.innerHTML = filtered.map(p => {
-    const discount = calcDiscountPercent(p.preco_antigo, p.preco);
-    const discountBadge = discount > 0 ? `<span class="badge-discount">-${discount}% OFF</span>` : '';
-    const oldPriceHtml = p.preco_antigo ? `<span class="old-price">${formatPriceDisplay(p.preco_antigo)}</span>` : '';
-    const couponHtml = p.cupom ? `
-      <div class="coupon-box">
-        <span class="coupon-code">CUPOM: ${p.cupom}</span>
-        <button class="copy-btn" onclick="copyCoupon('${p.cupom}', this)">Copiar</button>
-      </div>` : '';
-    const imgSrc = p.imagem || 'https://placehold.co/600x600/ffffff/0f172a?text=Brito+Bikes';
-    const linkHref = p.link || '#';
-
-    return `
-      <div class="card">
-        <div class="card-img-wrap">
-          <span class="badge-cat">${p.categoria || 'Oferta'}</span>
-          ${discountBadge}
-          <img src="${imgSrc}" alt="${p.titulo}" loading="lazy">
-        </div>
-        <div class="card-body">
-          <div class="card-title">${p.titulo}</div>
-          <div class="price-box">
-            ${oldPriceHtml}
-            <div class="cur-price">${formatPriceDisplay(p.preco)}</div>
-          </div>
-          ${couponHtml}
-          <a href="${linkHref}" target="_blank" rel="noopener" class="offer-btn">Ver Oferta / Comprar</a>
-        </div>
+      <div class="admin-item-title">${o.titulo} (${formatMoney(o.preco)})</div>
+      <div class="item-actions">
+        <button class="edit-btn" onclick="editOferta(${o.id})">Editar</button>
+        <button class="del-btn" onclick="deleteOferta(${o.id})">Excluir</button>
       </div>
-    `;
-  }).join('');
+    </div>
+  `).join("");
 }
 
-document.querySelectorAll('.filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentCategory = btn.dataset.cat;
-    renderProducts();
-  });
-});
+function loadAdminData() {
+  loadConfig();
+  loadOfertas();
+}
 
 loadConfig();
-loadProducts();
+loadOfertas();
 </script>
 </body>
 </html>
