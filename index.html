@@ -3,476 +3,488 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Brito Bikes | Vitrine de Ofertas e Cupons</title>
+<title>Brito Bikes | Oficina e Ofertas</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#f97316;--accent-hover:#ea580c;--wa:#22c55e;--tg:#0ea5e9;--ig:#e1306c;--danger:#ef4444}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:60px}
-.top-bar{background:linear-gradient(90deg,#ea580c,#f97316);color:#fff;text-align:center;padding:8px 16px;font-size:.85rem;font-weight:600;display:none}
-header{background:rgba(15,23,42,.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;backdrop-filter:blur(8px)}
-.nav-wrap{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
-.logo-box{width:38px;height:38px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.25rem;color:#fff}
-.brand-text h1{font-size:1.1rem;font-weight:800;letter-spacing:-.02em}
-.brand-text span{display:block;font-size:.75rem;color:var(--muted)}
-.badge-daily{background:rgba(249,115,22,.15);color:#fdba74;border:1px solid rgba(249,115,22,.3);padding:5px 10px;border-radius:999px;font-size:.75rem;font-weight:600}
-.container{max-width:1100px;margin:0 auto;padding:0 16px}
-.hero{margin:24px 0;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:1.2fr 1fr;align-items:center}
-.hero-content{padding:28px}
-.hero-content h2{font-size:1.65rem;line-height:1.25;margin-bottom:12px;font-weight:800}
-.hero-content p{color:var(--muted);font-size:.95rem;margin-bottom:18px}
-.hero-img{width:100%;height:100%;min-height:220px;object-fit:cover}
-@media(max-width:768px){.hero{grid-template-columns:1fr}.hero-img{max-height:200px}}
-.communities{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:28px}
-.comm-header{margin-bottom:14px}
-.comm-header h3{font-size:1.15rem;font-weight:700}
-.comm-header p{font-size:.85rem;color:var(--muted)}
-.comm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.comm-card{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:12px;text-decoration:none;color:#fff;font-weight:600;transition:transform .15s,opacity .15s}
-.comm-card:hover{transform:translateY(-2px);opacity:.95}
-.comm-wa{background:linear-gradient(135deg,#16a34a,#22c55e)}
-.comm-tg{background:linear-gradient(135deg,#0284c7,#0ea5e9)}
-.comm-ig{background:linear-gradient(135deg,#c13584,#e1306c)}
-.comm-disabled{background:#334155;color:#94a3b8;cursor:not-allowed;pointer-events:none}
-.comm-info span{display:block;font-size:.75rem;font-weight:400;opacity:.9}
-.section-title{font-size:1.25rem;font-weight:700;margin:24px 0 14px;display:flex;align-items:center;gap:8px}
-.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:16px}
-.filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}
-.filter-btn.active,.filter-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s}
-.card:hover{border-color:var(--accent)}
-.card-img{width:100%;height:190px;object-fit:cover;background:#0f172a}
-.card-body{padding:15px;flex:1;display:flex;flex-direction:column}
-.card-cat{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);font-weight:700;margin-bottom:4px}
-.card-title{font-size:1rem;font-weight:700;margin-bottom:6px}
-.card-desc{font-size:.82rem;color:var(--muted);margin-bottom:12px;flex:1}
-.price-box{margin-bottom:12px}
-.old-price{font-size:.8rem;color:var(--muted);text-decoration:line-through;display:block}
-.cur-price{font-size:1.3rem;font-weight:800;color:#4ade80}
-.coupon-box{background:rgba(249,115,22,.12);border:1px dashed var(--accent);border-radius:8px;padding:7px 10px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;font-size:.8rem}
-.coupon-btn{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:.75rem;font-weight:700;cursor:pointer}
-.buy-btn{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;padding:10px;border-radius:10px;font-weight:700;font-size:.9rem}
-.buy-btn:hover{background:var(--accent-hover)}
-.empty-msg{text-align:center;color:var(--muted);padding:32px;background:var(--card);border-radius:12px;border:1px solid var(--border)}
-footer{margin-top:48px;border-top:1px solid var(--border);padding:24px 16px;text-align:center;color:var(--muted);font-size:.82rem}
-footer p+p{margin-top:6px;font-size:.75rem}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
-.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;padding:22px}
-.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.close-btn{background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer}
-.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px}
-.tab-btn{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-weight:700;cursor:pointer}
-.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.form-group{margin-bottom:12px}
-.form-group label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px;font-weight:600}
-.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.9rem}
-.check-row{display:flex;align-items:center;gap:8px;margin:10px 0 14px;font-size:.85rem}
-.check-row input{width:16px;height:16px}
-.btn-primary{width:100%;padding:11px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}
-.btn-sec{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.8rem;cursor:pointer}
-.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;margin-top:8px;background:var(--bg)}
-.admin-item-info{font-size:.85rem}
-.admin-actions{display:flex;gap:6px}
-.btn-del{background:var(--danger);color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:.75rem;cursor:pointer}
-.btn-edit{background:#3b82f6;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:.75rem;cursor:pointer}
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #f97316;
+    --wa: #22c55e;
+    --tg: #0ea5e9;
+    --ig: #e1306c;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+  .top-bar { background: var(--accent); color: #fff; text-align: center; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; }
+  header { max-width: 1000px; margin: 0 auto; padding: 20px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+  .logo-box { width: 42px; height: 42px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.4rem; color: #fff; }
+  .brand h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+  .brand span { font-size: 0.8rem; color: var(--muted); display: block; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 20px 16px; }
+  .section-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .groups-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .group-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .group-card h3 { font-size: 1rem; margin-bottom: 4px; }
+  .group-card p { font-size: 0.85rem; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; text-decoration: none; border: none; cursor: pointer; transition: 0.2s; color: #fff; width: 100%; }
+  .btn:hover { opacity: 0.9; }
+  .btn-wa { background: var(--wa); }
+  .btn-tg { background: var(--tg); }
+  .btn-ig { background: var(--ig); }
+  .btn-accent { background: var(--accent); }
+  .btn-disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; }
+  .filter-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .product-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .product-img { width: 100%; height: 180px; object-fit: cover; background: #0b1120; }
+  .product-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .product-cat { font-size: 0.72rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .product-title { font-size: 0.98rem; font-weight: 600; margin: 4px 0; }
+  .product-price { font-size: 1.15rem; font-weight: 800; color: #38bdf8; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; padding: 16px; overflow-y: auto; align-items: center; justify-content: center; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 520px; padding: 20px; position: relative; max-height: 92vh; overflow-y: auto; }
+  .close-modal { position: absolute; top: 14px; right: 16px; background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tab-btn { background: transparent; border: none; color: var(--muted); font-weight: 600; padding: 6px 12px; cursor: pointer; border-radius: 6px; }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+  .form-group input, .form-group select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.9rem; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 0.9rem; }
+  .checkbox-row input { width: auto; }
+  .admin-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg); border-radius: 8px; margin-bottom: 8px; font-size: 0.85rem; gap: 8px; }
+  .btn-del { background: #ef4444; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+  .img-preview { width: 100%; max-height: 150px; object-fit: contain; border-radius: 8px; margin-top: 8px; background: var(--bg); display: none; border: 1px dashed var(--border); }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 </style>
 </head>
 <body>
 
-<div id="topBar" class="top-bar"></div>
+<div class="top-bar" id="topBar">Bem-vindo à Brito Bikes!</div>
 
 <header>
-  <div class="nav-wrap">
-    <div class="brand" id="secretTrigger" title="Brito Bikes">
-      <div class="logo-box">B</div>
-      <div class="brand-text">
-        <h1>Brito Bikes</h1>
-        <span>Curadoria de ofertas e cupons</span>
-      </div>
+  <div class="brand" id="secretTrigger" title="Brito Bikes">
+    <div class="logo-box">B</div>
+    <div>
+      <h1>BRITO BIKES</h1>
+      <span>Oficina &amp; Achadinhos de Ciclismo</span>
     </div>
-    <span class="badge-daily">Ofertas selecionadas diariamente</span>
   </div>
 </header>
 
-<main class="container">
-  <section class="hero">
-    <div class="hero-content">
-      <h2>As melhores ofertas de bikes, peças e acessórios em um só lugar.</h2>
-      <p>Garimpamos os menores preços e cupons exclusivos das maiores lojas. Escolha sua oferta, copie o cupom e finalize com segurança no site oficial.</p>
+<div class="container">
+  <h2 class="section-title">Comunidades &amp; Contato Direto</h2>
+  <div class="groups-grid">
+    <div class="group-card">
+      <div>
+        <h3>Grupo WhatsApp</h3>
+        <p>Ofertas relâmpago, peças selecionadas e avisos da oficina.</p>
+      </div>
+      <a id="btnWa" href="#" target="_blank" class="btn btn-disabled">Em breve (Voltando em breve)</a>
     </div>
-    <img class="hero-img" src="https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=800&q=80" alt="Bicicleta em destaque">
-  </section>
-
-  <section class="communities">
-    <div class="comm-header">
-      <h3>Comunidades &amp; Contato Direto</h3>
-      <p>Entre nos grupos para receber achadinhos em primeira mão ou fale com a oficina.</p>
+    <div class="group-card">
+      <div>
+        <h3>Canal / Grupo Telegram</h3>
+        <p>Links diretos de promoções e achadinhos do Mercado Livre sem perder nada.</p>
+      </div>
+      <a id="btnTg" href="#" target="_blank" class="btn btn-tg">Entrar no Telegram</a>
     </div>
-    <div class="comm-grid">
-      <a id="btnWa" href="#" target="_blank" rel="noopener" class="comm-card comm-disabled">
-        <div class="comm-info">Grupo WhatsApp<span id="subWa">Em breve / Manutenção</span></div>
-        <span>&#8594;</span>
-      </a>
-      <a id="btnTg" href="#" target="_blank" rel="noopener" class="comm-card comm-disabled">
-        <div class="comm-info">Grupo Telegram<span id="subTg">Em breve</span></div>
-        <span>&#8594;</span>
-      </a>
-      <a id="btnIg" href="#" target="_blank" rel="noopener" class="comm-card comm-disabled">
-        <div class="comm-info">Instagram Brito Bikes<span id="subIg">Em breve</span></div>
-        <span>&#8594;</span>
-      </a>
+    <div class="group-card">
+      <div>
+        <h3>Instagram @BritoBikes</h3>
+        <p>Acompanhe os Stories diários da oficina e chame no Direct para orçamentos.</p>
+      </div>
+      <a id="btnIg" href="#" target="_blank" class="btn btn-ig">Acessar Instagram</a>
     </div>
-  </section>
-
-  <div id="featuredSection" style="display:none">
-    <h2 class="section-title">&#11088; Ofertas em Destaque</h2>
-    <div id="featuredGrid" class="grid"></div>
   </div>
 
-  <h2 class="section-title">&#128293; Todas as Ofertas</h2>
-  <div id="filterBar" class="filters">
-    <button class="filter-btn active" onclick="setFilter('Todas',this)">Todas</button>
-    <button class="filter-btn" onclick="setFilter('Bikes',this)">Bikes</button>
-    <button class="filter-btn" onclick="setFilter('Peças',this)">Peças</button>
-    <button class="filter-btn" onclick="setFilter('Acessórios',this)">Acessórios</button>
-    <button class="filter-btn" onclick="setFilter('Ferramentas',this)">Ferramentas</button>
+  <h2 class="section-title">Vitrine de Peças &amp; Bikes</h2>
+  <div class="filters" id="categoryFilters">
+    <button class="filter-btn active" onclick="filterItems('Todos', this)">Todos</button>
+    <button class="filter-btn" onclick="filterItems('Peças', this)">Peças</button>
+    <button class="filter-btn" onclick="filterItems('Bikes', this)">Bikes</button>
+    <button class="filter-btn" onclick="filterItems('Acessórios', this)">Acessórios</button>
+    <button class="filter-btn" onclick="filterItems('Ferramentas', this)">Ferramentas</button>
   </div>
-  <div id="offersGrid" class="grid"></div>
-  <div id="emptyState" class="empty-msg">Carregando ofertas...</div>
-</main>
 
-<footer>
-  <p>Brito Bikes &copy; 2026</p>
-  <p>Como afiliado, podemos receber comissões por compras qualificadas sem nenhum custo extra para você.</p>
-</footer>
-
-<!-- Modal Login -->
-<div id="loginModal" class="modal-bg">
-  <div class="modal" style="max-width:380px">
-    <div class="modal-head">
-      <h3>Acesso Restrito</h3>
-      <button class="close-btn" onclick="closeModals()">&times;</button>
-    </div>
-    <form onsubmit="handleLogin(event)">
-      <div class="form-group">
-        <label>E-mail de Administrador</label>
-        <input type="email" id="loginEmail" required>
-      </div>
-      <div class="form-group">
-        <label>Senha</label>
-        <input type="password" id="loginPass" required>
-      </div>
-      <button type="submit" class="btn-primary">Entrar no Painel</button>
-    </form>
+  <div class="products-grid" id="productsGrid">
+    <p style="color: var(--muted);">Carregando ofertas...</p>
   </div>
 </div>
 
-<!-- Modal Painel Admin -->
-<div id="adminModal" class="modal-bg">
-  <div class="modal">
-    <div class="modal-head">
-      <div>
-        <h3>Painel Administrativo</h3>
-        <span style="font-size:.75rem;color:#4ade80">Conectado na nuvem</span>
+<!-- Modal Admin Oculto -->
+<div class="modal" id="adminModal">
+  <div class="modal-box">
+    <button class="close-modal" onclick="closeAdmin()">&times;</button>
+    
+    <!-- Tela de Login -->
+    <div id="loginView">
+      <h3 style="margin-bottom: 14px;">Acesso Restrito</h3>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="adminEmail" placeholder="seu@email.com">
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn-sec" onclick="handleLogout()">Sair</button>
-        <button class="close-btn" onclick="closeModals()">&times;</button>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="adminPass" placeholder="••••••••">
       </div>
+      <button class="btn btn-accent" onclick="doLogin()">Entrar</button>
+      <p id="loginMsg" style="color:#ef4444; font-size:0.85rem; margin-top:8px;"></p>
     </div>
 
-    <div class="tabs">
-      <button id="tabOffersBtn" class="tab-btn active" onclick="switchTab('offers')">Ofertas</button>
-      <button id="tabConfigBtn" class="tab-btn" onclick="switchTab('config')">Configurações do Site</button>
-    </div>
+    <!-- Painel Logado -->
+    <div id="panelView" style="display:none;">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabAnuncios" onclick="switchTab('anuncios')">Anúncios</button>
+        <button class="tab-btn" id="tabConfig" onclick="switchTab('config')">Configurações do Site</button>
+        <button class="tab-btn" onclick="doLogout()" style="margin-left:auto; color:#ef4444;">Sair</button>
+      </div>
 
-    <!-- Aba 1: Ofertas -->
-    <div id="tabOffers">
-      <form id="offerForm" onsubmit="saveOffer(event)">
-        <input type="hidden" id="editId">
+      <!-- Aba Anúncios -->
+      <div id="viewAnuncios">
         <div class="form-group">
-          <label>Nome do Produto *</label>
-          <input type="text" id="pName" required>
+          <label>Título do Produto / Bike</label>
+          <input type="text" id="prodTitle" placeholder="Ex: Câmbio Traseiro Shimano Tourney">
         </div>
         <div class="form-group">
-          <label>Categoria *</label>
-          <select id="pCat" required>
+          <label>Preço (Ex: R$ 89,90)</label>
+          <input type="text" id="prodPrice" placeholder="R$ 0,00">
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="prodCat">
             <option value="Peças">Peças</option>
             <option value="Bikes">Bikes</option>
             <option value="Acessórios">Acessórios</option>
             <option value="Ferramentas">Ferramentas</option>
           </select>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="form-group">
-            <label>Preço Atual (R$) *</label>
-            <input type="text" id="pPrice" placeholder="Ex: 149,90" required>
-          </div>
-          <div class="form-group">
-            <label>Preço Antigo (Opcional)</label>
-            <input type="text" id="pOldPrice" placeholder="Ex: 199,90">
-          </div>
+        <div class="form-group">
+          <label>Foto do Produto (Escolher da Galeria/Recorte OU Colar Link)</label>
+          <input type="file" id="prodFile" accept="image/*" onchange="processImageFile(event)">
+          <p class="hint">Ao escolher uma foto recortada do celular/PC, ela é otimizada automaticamente para não gastar seu limite gratuito.</p>
+          <input type="url" id="prodImg" placeholder="Ou cole o link da imagem (https://...)" style="margin-top:8px;" oninput="previewUrl(this.value)">
+          <img id="imgPreview" class="img-preview" alt="Pré-visualização">
         </div>
         <div class="form-group">
-          <label>Cupom de Desconto (Opcional)</label>
-          <input type="text" id="pCoupon" placeholder="Ex: BRITO10">
+          <label>Link de Afiliado / Contato</label>
+          <input type="url" id="prodLink" placeholder="https://mercadolivre.com/...">
         </div>
-        <div class="form-group">
-          <label>Link de Afiliado *</label>
-          <input type="url" id="pLink" required>
-        </div>
-        <div class="form-group">
-          <label>URL da Imagem (Link leve do produto) *</label>
-          <input type="url" id="pImg" placeholder="https://..." required>
-        </div>
-        <div class="form-group">
-          <label>Descrição Personalizada *</label>
-          <textarea id="pDesc" rows="2" required></textarea>
-        </div>
-        <label class="check-row">
-          <input type="checkbox" id="pFeat"> Marcar como Oferta em Destaque
-        </label>
-        <div style="display:flex;gap:8px">
-          <button type="submit" class="btn-primary">Salvar Oferta</button>
-          <button type="button" id="cancelEditBtn" class="btn-sec" style="display:none" onclick="resetOfferForm()">Cancelar</button>
-        </div>
-      </form>
+        <button class="btn btn-accent" id="btnSaveProd" onclick="addProduct()">Salvar Anúncio</button>
+        <div id="adminList" style="margin-top:16px;"></div>
+      </div>
 
-      <h4 style="margin-top:20px;font-size:.95rem">Produtos Cadastrados (<span id="prodCount">0</span>)</h4>
-      <div id="adminList"></div>
-    </div>
-
-    <!-- Aba 2: Configurações -->
-    <div id="tabConfig" style="display:none">
-      <form onsubmit="saveConfig(event)">
+      <!-- Aba Configurações -->
+      <div id="viewConfig" style="display:none;">
         <div class="form-group">
-          <label>Aviso no Topo do Site (Opcional)</label>
-          <input type="text" id="cfgAviso" placeholder="Ex: Oficina aberta! Confira as ofertas de hoje.">
+          <label>Aviso no Topo do Site</label>
+          <input type="text" id="cfgAviso" placeholder="Bem-vindo à Brito Bikes!">
         </div>
         <div class="form-group">
           <label>Link do Grupo WhatsApp</label>
           <input type="url" id="cfgWaUrl" placeholder="https://chat.whatsapp.com/...">
         </div>
-        <label class="check-row">
-          <input type="checkbox" id="cfgWaAtivo"> Ativar botão do WhatsApp no site (desmarque enquanto estiver sem acesso)
-        </label>
+        <div class="checkbox-row">
+          <input type="checkbox" id="cfgWaAtivo">
+          <label for="cfgWaAtivo">Ativar botão do WhatsApp no site</label>
+        </div>
         <div class="form-group">
           <label>Link do Grupo / Canal Telegram</label>
           <input type="url" id="cfgTgUrl" placeholder="https://t.me/...">
         </div>
         <div class="form-group">
-          <label>Link do Instagram (@BritoBikes)</label>
+          <label>Link do Instagram</label>
           <input type="url" id="cfgIgUrl" placeholder="https://instagram.com/...">
         </div>
-        <button type="submit" class="btn-primary">Salvar Configurações</button>
-      </form>
+        <button class="btn btn-accent" onclick="saveConfig()">Salvar Configurações</button>
+        <p id="cfgMsg" style="color:#22c55e; font-size:0.85rem; margin-top:8px;"></p>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-const sb=supabase.createClient("https://zzdakahjjtonszzguius.supabase.co","sb_publishable_TacjJgJ-WHG4qXEC5PDjJA_DJ25s5bE");
-let allOffers=[],currentFilter="Todas",clickCount=0,clickTimer=null;
+  const SUPABASE_URL = 'https://zzdakahjjtonszzguius.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_TacjJgJ-WHG4qXEC5PDjJA_DJ25s5bE';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-document.getElementById("secretTrigger").addEventListener("click",()=>{
-  clickCount++;
-  clearTimeout(clickTimer);
-  clickTimer=setTimeout(()=>{clickCount=0},1500);
-  if(clickCount>=5){clickCount=0;openAdminFlow()}
-});
+  let allProducts = [];
+  let clicks = 0;
+  let clickTimer;
 
-if(window.location.hash==="#config")openAdminFlow();
+  // Acesso discreto: 5 cliques no logo ou #config na URL
+  document.getElementById('secretTrigger').addEventListener('click', () => {
+    clicks++;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => { clicks = 0; }, 2000);
+    if (clicks >= 5) {
+      clicks = 0;
+      openAdmin();
+    }
+  });
 
-async function openAdminFlow(){
-  const{data}=await sb.auth.getSession();
-  if(data.session){document.getElementById("adminModal").style.display="flex"}
-  else{document.getElementById("loginModal").style.display="flex"}
-}
+  if (window.location.hash === '#config') {
+    openAdmin();
+  }
 
-function closeModals(){
-  document.getElementById("loginModal").style.display="none";
-  document.getElementById("adminModal").style.display="none";
-}
+  function openAdmin() {
+    document.getElementById('adminModal').classList.add('open');
+    checkSession();
+  }
 
-function switchTab(t){
-  document.getElementById("tabOffers").style.display=t==="offers"?"block":"none";
-  document.getElementById("tabConfig").style.display=t==="config"?"block":"none";
-  document.getElementById("tabOffersBtn").classList.toggle("active",t==="offers");
-  document.getElementById("tabConfigBtn").classList.toggle("active",t==="config");
-}
+  function closeAdmin() {
+    document.getElementById('adminModal').classList.remove('open');
+  }
 
-async function handleLogin(e){
-  e.preventDefault();
-  const email=document.getElementById("loginEmail").value;
-  const password=document.getElementById("loginPass").value;
-  const{error}=await sb.auth.signInWithPassword({email,password});
-  if(error)alert("Erro no login: "+error.message);
-  else{closeModals();document.getElementById("adminModal").style.display="flex"}
-}
+  async function checkSession() {
+    const { data } = await sb.auth.getSession();
+    if (data.session) {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('panelView').style.display = 'block';
+      loadAdminProducts();
+      loadConfigToForm();
+    } else {
+      document.getElementById('loginView').style.display = 'block';
+      document.getElementById('panelView').style.display = 'none';
+    }
+  }
 
-async function handleLogout(){
-  await sb.auth.signOut();
-  closeModals();
-}
+  async function doLogin() {
+    const email = document.getElementById('adminEmail').value;
+    const password = document.getElementById('adminPass').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      document.getElementById('loginMsg').textContent = 'Erro ao entrar: verifique e-mail e senha.';
+    } else {
+      document.getElementById('loginMsg').textContent = '';
+      checkSession();
+    }
+  }
 
-async function loadConfig(){
-  const{data}=await sb.from("config_site").select("*").eq("id",1).single();
-  if(!data)return;
-  const bar=document.getElementById("topBar");
-  if(data.aviso_topo&&data.aviso_topo.trim()!==""){bar.textContent=data.aviso_topo;bar.style.display="block"}
-  else{bar.style.display="none"}
-  document.getElementById("cfgAviso").value=data.aviso_topo||"";
-  document.getElementById("cfgWaUrl").value=data.whatsapp_url||"";
-  document.getElementById("cfgWaAtivo").checked=!!data.whatsapp_ativo;
-  document.getElementById("cfgTgUrl").value=data.telegram_url||"";
-  document.getElementById("cfgIgUrl").value=data.instagram_url||"";
+  async function doLogout() {
+    await sb.auth.signOut();
+    checkSession();
+  }
 
-  const bWa=document.getElementById("btnWa"),sWa=document.getElementById("subWa");
-  if(data.whatsapp_ativo&&data.whatsapp_url){bWa.href=data.whatsapp_url;bWa.className="comm-card comm-wa";sWa.textContent="Toque para entrar no grupo"}
-  else{bWa.href="#";bWa.className="comm-card comm-disabled";sWa.textContent="Em breve / Manutenção"}
+  function switchTab(tab) {
+    document.getElementById('tabAnuncios').classList.toggle('active', tab === 'anuncios');
+    document.getElementById('tabConfig').classList.toggle('active', tab === 'config');
+    document.getElementById('viewAnuncios').style.display = tab === 'anuncios' ? 'block' : 'none';
+    document.getElementById('viewConfig').style.display = tab === 'config' ? 'block' : 'none';
+  }
 
-  const bTg=document.getElementById("btnTg"),sTg=document.getElementById("subTg");
-  if(data.telegram_url){bTg.href=data.telegram_url;bTg.className="comm-card comm-tg";sTg.textContent="Receba ofertas no Telegram"}
-  else{bTg.href="#";bTg.className="comm-card comm-disabled";sTg.textContent="Em breve"}
+  // Otimizador leve de imagem local recortada (Canvas WebP/JPEG max 600px)
+  function processImageFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 600;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+        } else {
+          if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressedDataUrl = canvas.toDataURL('image/webp', 0.72);
+        document.getElementById('prodImg').value = compressedDataUrl;
+        const preview = document.getElementById('imgPreview');
+        preview.src = compressedDataUrl;
+        preview.style.display = 'block';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
-  const bIg=document.getElementById("btnIg"),sIg=document.getElementById("subIg");
-  if(data.instagram_url){bIg.href=data.instagram_url;bIg.className="comm-card comm-ig";sIg.textContent="Acompanhe os Stories da oficina"}
-  else{bIg.href="#";bIg.className="comm-card comm-disabled";sIg.textContent="Em breve"}
-}
+  function previewUrl(val) {
+    const preview = document.getElementById('imgPreview');
+    if (val && val.trim() !== '') {
+      preview.src = val;
+      preview.style.display = 'block';
+    } else {
+      preview.style.display = 'none';
+    }
+  }
 
-async function saveConfig(e){
-  e.preventDefault();
-  const payload={
-    id:1,
-    aviso_topo:document.getElementById("cfgAviso").value,
-    whatsapp_url:document.getElementById("cfgWaUrl").value,
-    whatsapp_ativo:document.getElementById("cfgWaAtivo").checked,
-    telegram_url:document.getElementById("cfgTgUrl").value,
-    instagram_url:document.getElementById("cfgIgUrl").value
-  };
-  const{error}=await sb.from("config_site").upsert(payload);
-  if(error)alert("Erro ao salvar configurações: "+error.message);
-  else{alert("Configurações atualizadas!");loadConfig()}
-}
+  async function loadConfig() {
+    const { data } = await sb.from('config_site').select('*').eq('id', 1).single();
+    if (!data) return;
+    if (data.aviso_topo) document.getElementById('topBar').textContent = data.aviso_topo;
+    
+    const btnWa = document.getElementById('btnWa');
+    if (data.whatsapp_ativo && data.whatsapp_url) {
+      btnWa.href = data.whatsapp_url;
+      btnWa.className = 'btn btn-wa';
+      btnWa.textContent = 'Entrar no WhatsApp';
+    } else {
+      btnWa.removeAttribute('href');
+      btnWa.className = 'btn btn-disabled';
+      btnWa.textContent = 'WhatsApp (Em breve)';
+    }
 
-async function loadOffers(){
-  const{data,error}=await sb.from("ofertas").select("*").order("created_at",{ascending:false});
-  if(error){document.getElementById("emptyState").textContent="Nenhuma oferta cadastrada ainda.";return}
-  allOffers=data||[];
-  renderOffers();
-  renderAdminList();
-}
+    const btnTg = document.getElementById('btnTg');
+    if (data.telegram_url) {
+      btnTg.href = data.telegram_url;
+      btnTg.className = 'btn btn-tg';
+    } else {
+      btnTg.removeAttribute('href');
+      btnTg.className = 'btn btn-disabled';
+      btnTg.textContent = 'Telegram (Em breve)';
+    }
 
-function setFilter(cat,btn){
-  currentFilter=cat;
-  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-  renderOffers();
-}
+    const btnIg = document.getElementById('btnIg');
+    if (data.instagram_url) {
+      btnIg.href = data.instagram_url;
+      btnIg.className = 'btn btn-ig';
+    } else {
+      btnIg.href = 'https://instagram.com';
+    }
+  }
 
-function createCard(o){
-  const oldHtml=o.preco_antigo?`<span class="old-price">De R$ ${o.preco_antigo}</span>`:"";
-  const cupHtml=o.cupom?`<div class="coupon-box"><span>Cupom: <b>${o.cupom}</b></span><button class="coupon-btn" onclick="copyCoupon('${o.cupom}',this)">Copiar</button></div>`:"";
-  return `<article class="card">
-    <img class="card-img" src="${o.imagem}" alt="${o.nome}" loading="lazy">
-    <div class="card-body">
-      <span class="card-cat">${o.categoria}</span>
-      <h3 class="card-title">${o.nome}</h3>
-      <p class="card-desc">${o.descricao}</p>
-      <div class="price-box">${oldHtml}<span class="cur-price">R$ ${o.preco}</span></div>
-      ${cupHtml}
-      <a class="buy-btn" href="${o.link}" target="_blank" rel="noopener">Ver Oferta na Loja</a>
-    </div>
-  </article>`;
-}
+  async function loadConfigToForm() {
+    const { data } = await sb.from('config_site').select('*').eq('id', 1).single();
+    if (!data) return;
+    document.getElementById('cfgAviso').value = data.aviso_topo || '';
+    document.getElementById('cfgWaUrl').value = data.whatsapp_url || '';
+    document.getElementById('cfgWaAtivo').checked = !!data.whatsapp_ativo;
+    document.getElementById('cfgTgUrl').value = data.telegram_url || '';
+    document.getElementById('cfgIgUrl').value = data.instagram_url || '';
+  }
 
-function renderOffers(){
-  const feat=allOffers.filter(o=>o.destaque);
-  const fSec=document.getElementById("featuredSection");
-  if(feat.length>0){fSec.style.display="block";document.getElementById("featuredGrid").innerHTML=feat.map(createCard).join("")}
-  else{fSec.style.display="none"}
+  async function saveConfig() {
+    const payload = {
+      id: 1,
+      aviso_topo: document.getElementById('cfgAviso').value,
+      whatsapp_url: document.getElementById('cfgWaUrl').value,
+      whatsapp_ativo: document.getElementById('cfgWaAtivo').checked,
+      telegram_url: document.getElementById('cfgTgUrl').value,
+      instagram_url: document.getElementById('cfgIgUrl').value
+    };
+    const { error } = await sb.from('config_site').upsert(payload);
+    const msg = document.getElementById('cfgMsg');
+    if (error) {
+      msg.style.color = '#ef4444';
+      msg.textContent = 'Erro ao salvar configurações.';
+    } else {
+      msg.style.color = '#22c55e';
+      msg.textContent = 'Configurações atualizadas!';
+      loadConfig();
+    }
+  }
 
-  const list=currentFilter==="Todas"?allOffers:allOffers.filter(o=>o.categoria===currentFilter);
-  const grid=document.getElementById("offersGrid");
-  const empty=document.getElementById("emptyState");
-  if(list.length===0){grid.innerHTML="";empty.style.display="block";empty.textContent="Nenhuma oferta encontrada nesta categoria."}
-  else{empty.style.display="none";grid.innerHTML=list.map(createCard).join("")}
-}
+  async function loadProducts() {
+    const { data, error } = await sb.from('ofertas').select('*').order('id', { ascending: false });
+    if (error) {
+      document.getElementById('productsGrid').innerHTML = '<p style="color:var(--muted);">Nenhum anúncio cadastrado ainda.</p>';
+      return;
+    }
+    allProducts = data || [];
+    renderProducts(allProducts);
+  }
 
-function copyCoupon(code,btn){
-  navigator.clipboard.writeText(code);
-  const orig=btn.textContent;
-  btn.textContent="Copiado!";
-  setTimeout(()=>{btn.textContent=orig},1500);
-}
-
-function renderAdminList(){
-  document.getElementById("prodCount").textContent=allOffers.length;
-  document.getElementById("adminList").innerHTML=allOffers.map(o=>`
-    <div class="admin-item">
-      <div class="admin-item-info"><b>${o.nome}</b><br><span style="color:var(--muted)">R$ ${o.preco} • ${o.categoria}</span></div>
-      <div class="admin-actions">
-        <button class="btn-edit" onclick="editOffer('${o.id}')">Editar</button>
-        <button class="btn-del" onclick="deleteOffer('${o.id}')">Excluir</button>
+  function renderProducts(list) {
+    const grid = document.getElementById('productsGrid');
+    if (!list.length) {
+      grid.innerHTML = '<p style="color:var(--muted);">Nenhuma oferta nesta categoria ainda.</p>';
+      return;
+    }
+    grid.innerHTML = list.map(item => `
+      <div class="product-card">
+        <img class="product-img" src="${item.imagem || 'https://placehold.co/400x300/1e293b/94a3b8?text=Brito+Bikes'}" alt="${item.titulo}">
+        <div class="product-body">
+          <div>
+            <span class="product-cat">${item.categoria || 'Oferta'}</span>
+            <h3 class="product-title">${item.titulo}</h3>
+            <div class="product-price">${item.preco || ''}</div>
+          </div>
+          <a href="${item.link || '#'}" target="_blank" class="btn btn-accent">Ver Oferta</a>
+        </div>
       </div>
-    </div>
-  `).join("");
-}
+    `).join('');
+  }
 
-async function saveOffer(e){
-  e.preventDefault();
-  const id=document.getElementById("editId").value;
-  const payload={
-    nome:document.getElementById("pName").value,
-    categoria:document.getElementById("pCat").value,
-    preco:document.getElementById("pPrice").value,
-    preco_antigo:document.getElementById("pOldPrice").value,
-    cupom:document.getElementById("pCoupon").value,
-    link:document.getElementById("pLink").value,
-    imagem:document.getElementById("pImg").value,
-    descricao:document.getElementById("pDesc").value,
-    destaque:document.getElementById("pFeat").checked
-  };
-  let res;
-  if(id)res=await sb.from("ofertas").update(payload).eq("id",id);
-  else res=await sb.from("ofertas").insert([payload]);
-  if(res.error)alert("Erro ao salvar oferta: "+res.error.message);
-  else{resetOfferForm();loadOffers()}
-}
+  function filterItems(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (cat === 'Todos') {
+      renderProducts(allProducts);
+    } else {
+      renderProducts(allProducts.filter(p => p.categoria === cat));
+    }
+  }
 
-function editOffer(id){
-  const o=allOffers.find(x=>String(x.id)===String(id));
-  if(!o)return;
-  document.getElementById("editId").value=o.id;
-  document.getElementById("pName").value=o.nome;
-  document.getElementById("pCat").value=o.categoria;
-  document.getElementById("pPrice").value=o.preco;
-  document.getElementById("pOldPrice").value=o.preco_antigo||"";
-  document.getElementById("pCoupon").value=o.cupom||"";
-  document.getElementById("pLink").value=o.link;
-  document.getElementById("pImg").value=o.imagem;
-  document.getElementById("pDesc").value=o.descricao;
-  document.getElementById("pFeat").checked=!!o.destaque;
-  document.getElementById("cancelEditBtn").style.display="inline-block";
-}
+  async function loadAdminProducts() {
+    const { data } = await sb.from('ofertas').select('*').order('id', { ascending: false });
+    const list = document.getElementById('adminList');
+    if (!data || !data.length) {
+      list.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Nenhum anúncio na lista.</p>';
+      return;
+    }
+    list.innerHTML = data.map(p => `
+      <div class="admin-item">
+        <span><strong>${p.titulo}</strong> - ${p.preco}</span>
+        <button class="btn-del" onclick="deleteProduct(${p.id})">Excluir</button>
+      </div>
+    `).join('');
+  }
 
-function resetOfferForm(){
-  document.getElementById("offerForm").reset();
-  document.getElementById("editId").value="";
-  document.getElementById("cancelEditBtn").style.display="none";
-}
+  async function addProduct() {
+    const titulo = document.getElementById('prodTitle').value;
+    const preco = document.getElementById('prodPrice').value;
+    const categoria = document.getElementById('prodCat').value;
+    const imagem = document.getElementById('prodImg').value;
+    const link = document.getElementById('prodLink').value;
+    if (!titulo) return alert('Digite o título do anúncio.');
 
-async function deleteOffer(id){
-  if(!confirm("Apagar esta oferta?"))return;
-  const{error}=await sb.from("ofertas").delete().eq("id",id);
-  if(error)alert("Erro: "+error.message);
-  else loadOffers();
-}
+    const btn = document.getElementById('btnSaveProd');
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
 
-loadConfig();
-loadOffers();
+    const { error } = await sb.from('ofertas').insert([{ titulo, preco, categoria, imagem, link }]);
+    
+    btn.disabled = false;
+    btn.textContent = 'Salvar Anúncio';
+
+    if (error) {
+      alert('Erro ao salvar anúncio: ' + error.message);
+    } else {
+      document.getElementById('prodTitle').value = '';
+      document.getElementById('prodPrice').value = '';
+      document.getElementById('prodImg').value = '';
+      document.getElementById('prodFile').value = '';
+      document.getElementById('prodLink').value = '';
+      document.getElementById('imgPreview').style.display = 'none';
+      loadAdminProducts();
+      loadProducts();
+    }
+  }
+
+  async function deleteProduct(id) {
+    if (!confirm('Apagar este anúncio?')) return;
+    await sb.from('ofertas').delete().eq('id', id);
+    loadAdminProducts();
+    loadProducts();
+  }
+
+  loadConfig();
+  loadProducts();
 </script>
 </body>
 </html>
