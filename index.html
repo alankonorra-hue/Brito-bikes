@@ -4,587 +4,564 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BRITO BIKES - Oficina & Achadinhos de Ciclismo</title>
-<script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  body { background-color: #0b1120; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  :root {
+    --bg: #0b111e;
+    --card: #151e30;
+    --card-border: #22304a;
+    --primary: #f97316;
+    --primary-hover: #ea580c;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --input-bg: #0f172a;
+    --green: #16a34a;
+    --blue: #0284c7;
+    --insta: #e1306c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+  .top-banner { background: #431407; color: #fdba74; text-align: center; padding: 8px 16px; font-size: 13px; font-weight: 500; border-bottom: 1px solid #7c2d12; }
+  header { padding: 20px 16px 12px; max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+  .logo-box { width: 46px; height: 46px; background: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #fff; cursor: pointer; user-select: none; flex-shrink: 0; }
+  .brand-info h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+  .brand-info p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+  .community-section { margin: 14px 0 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .comm-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--card-border); transition: 0.2s; }
+  .comm-btn.disabled { background: var(--card); color: var(--text-muted); pointer-events: none; opacity: 0.7; }
+  .comm-btn.wpp-active { background: var(--green); color: #fff; border-color: var(--green); }
+  .comm-btn.tg-active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .comm-btn.ig-active { background: var(--insta); color: #fff; border-color: var(--insta); }
+  .section-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter-btn { background: var(--card); color: var(--text-muted); border: 1px solid var(--card-border); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+  .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .card-img-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .card-img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+  .badge-cat { position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 12px; backdrop-filter: blur(4px); }
+  .badge-discount { position: absolute; top: 10px; right: 10px; background: #16a34a; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+  .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.35; }
+  .price-box { margin-bottom: 12px; }
+  .old-price { font-size: 13px; color: var(--text-muted); text-decoration: line-through; display: block; margin-bottom: 2px; }
+  .cur-price { font-size: 20px; font-weight: 800; color: var(--primary); }
+  .coupon-box { background: rgba(249, 115, 22, 0.12); border: 1px dashed var(--primary); border-radius: 8px; padding: 7px 10px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .coupon-code { font-size: 12px; font-weight: 700; color: #fdba74; letter-spacing: 0.5px; }
+  .copy-btn { background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .offer-btn { margin-top: auto; display: block; width: 100%; background: var(--primary); color: #fff; text-align: center; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 14px; transition: 0.2s; }
+  .offer-btn:hover { background: var(--primary-hover); }
+  footer { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 36px; padding: 0 16px; }
+  .empty-state { text-align: center; color: var(--text-muted); padding: 40px 16px; font-size: 14px; grid-column: 1 / -1; }
+
+  /* Modal & Admin */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; overflow-y: auto; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; width: 100%; max-width: 440px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn { background: var(--input-bg); color: var(--text-muted); border: 1px solid var(--card-border); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .close-btn { background: none; border: none; color: #f87171; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .form-group { margin-bottom: 12px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+  input, select { width: 100%; background: var(--input-bg); border: 1px solid var(--card-border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
+  input:focus, select:focus { border-color: var(--primary); }
+  .gallery-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #1e293b; border: 1px dashed #475569; color: #f8fafc; padding: 11px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .helper-text { font-size: 11px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
+  .preview-box { margin-top: 8px; display: none; text-align: center; background: #fff; border-radius: 8px; padding: 6px; }
+  .preview-box img { max-height: 120px; max-width: 100%; object-fit: contain; }
+  .save-btn { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .admin-list { margin-top: 18px; border-top: 1px solid var(--card-border); padding-top: 14px; }
+  .admin-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--input-bg); padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+  .admin-item-info { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .del-btn { background: #dc2626; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- Aviso do Topo -->
-  <div id="top-banner" class="bg-orange-600 text-white text-center text-xs font-medium py-1.5 px-4">
-    Bem-vindo à Brito Bikes!
+<div class="top-banner" id="topBanner">Bem-vindo à Brito Bikes!</div>
+
+<header>
+  <div class="logo-box" id="logoTrigger" title="Brito Bikes">B</div>
+  <div class="brand-info">
+    <h1>BRITO BIKES</h1>
+    <p>Oficina & Achadinhos de Ciclismo</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="community-section">
+    <a id="btnWpp" href="#" target="_blank" class="comm-btn disabled">WhatsApp (Em breve)</a>
+    <a id="btnTg" href="#" target="_blank" class="comm-btn disabled">Telegram (Em breve)</a>
+    <a id="btnIg" href="#" target="_blank" class="comm-btn disabled">Instagram (Em breve)</a>
   </div>
 
-  <!-- Cabeçalho -->
-  <header class="border-b border-slate-800/80 bg-[#0b1120] sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3.5">
-      <div id="logo-trigger" class="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-orange-500/20 select-none cursor-pointer active:scale-95 transition">
-        B
-      </div>
-      <div>
-        <h1 class="text-lg font-extrabold tracking-wide text-white leading-tight">BRITO BIKES</h1>
-        <p class="text-xs text-slate-400">Oficina & Achadinhos de Ciclismo</p>
-      </div>
-    </div>
-  </header>
+  <h2 class="section-title">Vitrine de Peças & Bikes</h2>
 
-  <!-- Conteúdo Principal -->
-  <main class="max-w-4xl mx-auto w-full px-4 py-6 flex-1 space-y-8">
-
-    <!-- Comunidades & Contato Direto -->
-    <section class="space-y-3.5">
-      <h2 class="text-lg font-bold text-white">Comunidades & Contato Direto</h2>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-        <!-- Grupo WhatsApp -->
-        <div class="bg-[#151e32] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
-          <div class="space-y-1">
-            <h3 class="font-bold text-white text-base">Grupo WhatsApp</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Ofertas relâmpago, peças selecionadas e avisos da oficina.</p>
-          </div>
-          <a id="btn-whatsapp" href="#" class="w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-slate-700/60 text-slate-400 pointer-events-none transition">
-            Em breve (Voltando em breve)
-          </a>
-        </div>
-
-        <!-- Canal / Grupo Telegram -->
-        <div class="bg-[#151e32] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
-          <div class="space-y-1">
-            <h3 class="font-bold text-white text-base">Canal / Grupo Telegram</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Links diretos de promoções e achadinhos do Mercado Livre sem perder nada.</p>
-          </div>
-          <a id="btn-telegram" href="#" class="w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-slate-700/60 text-slate-400 pointer-events-none transition">
-            Em breve
-          </a>
-        </div>
-
-        <!-- Instagram -->
-        <div class="bg-[#151e32] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
-          <div class="space-y-1">
-            <h3 class="font-bold text-white text-base">Instagram @BritoBikes</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Acompanhe os Stories diários da oficina e chame no Direct para orçamentos.</p>
-          </div>
-          <a id="btn-instagram" href="#" class="w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-slate-700/60 text-slate-400 pointer-events-none transition">
-            Em breve
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Vitrine de Peças & Bikes -->
-    <section class="space-y-4">
-      <h2 class="text-lg font-bold text-white">Vitrine de Peças & Bikes</h2>
-
-      <!-- Filtros -->
-      <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button data-cat="Todos" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white whitespace-nowrap transition">Todos</button>
-        <button data-cat="Peças" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#151e32] text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">Peças</button>
-        <button data-cat="Bikes" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#151e32] text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">Bikes</button>
-        <button data-cat="Acessórios" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#151e32] text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">Acessórios</button>
-        <button data-cat="Ferramentas" class="cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#151e32] text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">Ferramentas</button>
-      </div>
-
-      <!-- Grade de Produtos -->
-      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        <p class="text-sm text-slate-400 col-span-full">Carregando anúncios...</p>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
-    BRITO BIKES &copy; <span id="year"></span> - Todos os direitos reservados
-  </footer>
-
-  <!-- Modal Login Admin -->
-  <div id="login-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-[#151e32] border border-slate-700 rounded-2xl w-full max-w-sm p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-white text-base">Acesso Restrito</h3>
-        <button id="close-login" class="text-slate-400 hover:text-white text-lg">&times;</button>
-      </div>
-      <form id="login-form" class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">E-mail</label>
-          <input type="email" id="login-email" required class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
-        </div>
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">Senha</label>
-          <input type="password" id="login-password" required class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
-        </div>
-        <p id="login-error" class="text-xs text-red-400 hidden"></p>
-        <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl text-sm transition">Entrar</button>
-      </form>
-    </div>
+  <div class="filters" id="categoryFilters">
+    <button class="filter-btn active" data-cat="Todos">Todos</button>
+    <button class="filter-btn" data-cat="Peças">Peças</button>
+    <button class="filter-btn" data-cat="Bikes">Bikes</button>
+    <button class="filter-btn" data-cat="Acessórios">Acessórios</button>
+    <button class="filter-btn" data-cat="Ferramentas">Ferramentas</button>
   </div>
 
-  <!-- Modal Painel Administrativo -->
-  <div id="admin-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-[#151e32] border border-slate-700 rounded-2xl w-full max-w-md p-4 my-auto space-y-4 max-h-[92vh] overflow-y-auto">
-      
-      <!-- Abas e Sair -->
-      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2">
-          <button id="tab-btn-anuncios" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Anúncios</button>
-          <button id="tab-btn-config" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0b1120] text-slate-300 hover:text-white transition">Configurações do Site</button>
-        </div>
-        <button id="logout-btn" class="text-xs font-semibold text-red-400 hover:text-red-300 flex items-center gap-1">Sair <span class="text-base leading-none">&times;</span></button>
+  <div class="grid" id="productsGrid">
+    <div class="empty-state">Carregando ofertas...</div>
+  </div>
+</div>
+
+<footer>
+  BRITO BIKES &copy; 2026 - Todos os direitos reservados
+</footer>
+
+<!-- Modal Login -->
+<div class="modal-backdrop" id="loginModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:16px;">Acesso Restrito</h3>
+      <button class="close-btn" onclick="closeModals()">Fechar &times;</button>
+    </div>
+    <div class="form-group">
+      <label>E-mail</label>
+      <input type="email" id="loginEmail" placeholder="seu@email.com">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="save-btn" id="btnLogin" onclick="doLogin()">Entrar no Painel</button>
+  </div>
+</div>
+
+<!-- Modal Admin -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabBtnAds" onclick="switchTab('ads')">Anúncios</button>
+        <button class="tab-btn" id="tabBtnCfg" onclick="switchTab('cfg')">Configurações do Site</button>
       </div>
+      <button class="close-btn" onclick="doLogout()">Sair &times;</button>
+    </div>
 
-      <!-- Conteúdo Aba Anúncios -->
-      <div id="tab-anuncios" class="space-y-4">
-        <form id="product-form" class="space-y-3">
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Título do Produto / Bike</label>
-            <input type="text" id="prod-titulo" required placeholder="Ex: Câmbio Traseiro Shimano Tourney" class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Preço Antes (Opcional)</label>
-              <input type="text" id="prod-preco-antigo" placeholder="Ex: R$ 119,90" class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Preço Atual (Ex: R$ 89,90)</label>
-              <input type="text" id="prod-preco" required placeholder="R$ 0,00" class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Categoria</label>
-              <select id="prod-categoria" class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
-                <option value="Peças">Peças</option>
-                <option value="Bikes">Bikes</option>
-                <option value="Acessórios">Acessórios</option>
-                <option value="Ferramentas">Ferramentas</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Cupom (Opcional)</label>
-              <input type="text" id="prod-cupom" placeholder="Ex: BIKE10" class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white uppercase placeholder-slate-500 focus:outline-none focus:border-orange-500">
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <label class="block text-xs text-slate-300">Foto do Produto (Galeria/Recorte OU Link)</label>
-            <input type="file" id="prod-file" accept="image/*" class="hidden">
-            <button type="button" id="btn-pick-gallery" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
-              <span>📁</span> Abrir Galeria / Escolher Foto
-            </button>
-            <p class="text-[11px] text-slate-400 leading-tight">Ao escolher uma foto recortada, ela é otimizada automaticamente para não gastar seu limite gratuito.</p>
-            <input type="url" id="prod-imagem" placeholder="Ou cole o link da imagem (https://...)" class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
-            <div id="preview-box" class="hidden pt-1">
-              <img id="preview-img" src="" alt="Prévia" class="h-24 w-24 object-cover rounded-xl border border-slate-700">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Link de Afiliado / Contato</label>
-            <input type="url" id="prod-link" required placeholder="https://mercadolivre.com/..." class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
-          </div>
-
-          <button type="submit" id="save-prod-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl text-sm transition">
-            Salvar Anúncio
-          </button>
-        </form>
-
-        <div class="border-t border-slate-800 pt-3 space-y-2">
-          <h4 class="text-xs font-bold text-slate-300">Anúncios Cadastrados</h4>
-          <div id="admin-products-list" class="space-y-2 max-h-48 overflow-y-auto">
-            <p class="text-xs text-slate-400">Nenhum anúncio na lista.</p>
-          </div>
+    <!-- Aba Anuncios -->
+    <div id="tabAds">
+      <div class="form-group">
+        <label>Título do Produto / Bike</label>
+        <input type="text" id="prodTitle" placeholder="Ex: Câmbio Traseiro Shimano Tourney">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Preço Antes (Opcional)</label>
+          <input type="text" id="prodOldPrice" placeholder="Ex: 1229,00">
+        </div>
+        <div class="form-group">
+          <label>Preço Atual (Ex: 89,90)</label>
+          <input type="text" id="prodPrice" placeholder="Ex: 1043,13">
         </div>
       </div>
-
-      <!-- Conteúdo Aba Configurações -->
-      <div id="tab-config" class="hidden space-y-3">
-        <form id="config-form" class="space-y-3">
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Aviso do Topo</label>
-            <input type="text" id="cfg-aviso" placeholder="Bem-vindo à Brito Bikes!" class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
-          </div>
-
-          <div class="p-3 rounded-xl bg-[#0b1120] border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold text-white">Grupo WhatsApp</label>
-              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
-                <input type="checkbox" id="cfg-wpp-ativo" class="accent-orange-500 rounded"> Ativar botão
-              </label>
-            </div>
-            <input type="url" id="cfg-wpp-url" placeholder="https://chat.whatsapp.com/..." class="w-full bg-[#151e32] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Link Canal / Grupo Telegram</label>
-            <input type="url" id="cfg-tg-url" placeholder="https://t.me/..." class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Link Instagram</label>
-            <input type="url" id="cfg-ig-url" placeholder="https://instagram.com/..." class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500">
-          </div>
-
-          <button type="submit" id="save-cfg-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl text-sm transition">
-            Salvar Configurações
-          </button>
-        </form>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="prodCat">
+            <option value="Peças">Peças</option>
+            <option value="Bikes">Bikes</option>
+            <option value="Acessórios">Acessórios</option>
+            <option value="Ferramentas">Ferramentas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cupom (Opcional)</label>
+          <input type="text" id="prodCoupon" placeholder="Ex: BIKE10">
+        </div>
       </div>
+      <div class="form-group">
+        <label>Foto do Produto (Galeria/Recorte OU Link)</label>
+        <input type="file" id="prodFile" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+        <button type="button" class="gallery-btn" onclick="document.getElementById('prodFile').click()">
+          &#128193; Abrir Galeria / Escolher Foto
+        </button>
+        <p class="helper-text">Otimizada em alta nitidez sem pesar o seu plano gratuito.</p>
+        <input type="text" id="prodImgUrl" placeholder="Ou cole o link da imagem (https://...)" style="margin-top:8px;" oninput="previewUrl(this.value)">
+        <div class="preview-box" id="imgPreviewBox">
+          <img id="imgPreview" src="" alt="Prévia">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Link de Afiliado / Contato</label>
+        <input type="text" id="prodLink" placeholder="https://mercadolivre.com/...">
+      </div>
+      <button class="save-btn" id="btnSaveProd" onclick="saveProduct()">Salvar Anúncio</button>
 
+      <div class="admin-list">
+        <label style="margin-bottom:8px;">Anúncios Cadastrados</label>
+        <div id="adminProductsList"><p class="helper-text">Nenhum anúncio na lista.</p></div>
+      </div>
+    </div>
+
+    <!-- Aba Configuracoes -->
+    <div id="tabCfg" style="display:none;">
+      <div class="form-group">
+        <label>Aviso do Topo</label>
+        <input type="text" id="cfgBanner" placeholder="Bem-vindo à Brito Bikes!">
+      </div>
+      <div class="form-group">
+        <label>Link do Grupo WhatsApp (deixe vazio para "Em breve")</label>
+        <input type="text" id="cfgWpp" placeholder="https://chat.whatsapp.com/...">
+      </div>
+      <div class="form-group">
+        <label>Link do Grupo Telegram (deixe vazio para "Em breve")</label>
+        <input type="text" id="cfgTg" placeholder="https://t.me/...">
+      </div>
+      <div class="form-group">
+        <label>Link do Instagram (deixe vazio para "Em breve")</label>
+        <input type="text" id="cfgIg" placeholder="https://instagram.com/britobikes">
+      </div>
+      <button class="save-btn" id="btnSaveCfg" onclick="saveConfig()">Salvar Configurações</button>
     </div>
   </div>
+</div>
 
 <script>
-  const SUPABASE_URL = 'https://zzdakahjjtonszzguius.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_TacjJgJ-WHG4qXEC5PDjJA_DJ25s5bE';
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL = 'https://zzdakahjjtonszzguius.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_TacjJgJ-WHG4qXEC5PDjJA_DJ25s5bE';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  document.getElementById('year').textContent = new Date().getFullYear();
+let allProducts = [];
+let currentCategory = 'Todos';
+let processedImageBase64 = '';
+let logoClicks = 0;
+let clickTimer = null;
 
-  let allProducts = [];
-  let currentCategory = 'Todos';
-  let compressedDataUrl = '';
-
-  // Gatilho oculto (5 cliques no logo ou #config)
-  let clickCount = 0;
-  let clickTimer = null;
-  document.getElementById('logo-trigger').addEventListener('click', () => {
-    clickCount++;
-    clearTimeout(clickTimer);
-    if (clickCount >= 5) {
-      clickCount = 0;
-      openAdminEntry();
-    } else {
-      clickTimer = setTimeout(() => { clickCount = 0; }, 1500);
-    }
-  });
-
-  if (window.location.hash === '#config') {
-    openAdminEntry();
+document.getElementById('logoTrigger').addEventListener('click', () => {
+  logoClicks++;
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(() => { logoClicks = 0; }, 2000);
+  if (logoClicks >= 5) {
+    logoClicks = 0;
+    openAdminFlow();
   }
+});
 
-  async function openAdminEntry() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (session) {
-      document.getElementById('admin-modal').classList.remove('hidden');
-      document.getElementById('admin-modal').classList.add('flex');
-    } else {
-      document.getElementById('login-modal').classList.remove('hidden');
-      document.getElementById('login-modal').classList.add('flex');
-    }
-  }
+if (window.location.hash === '#config') {
+  openAdminFlow();
+}
 
-  document.getElementById('close-login').addEventListener('click', () => {
-    document.getElementById('login-modal').classList.add('hidden');
-    document.getElementById('login-modal').classList.remove('flex');
-  });
-
-  document.getElementById('login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
-    const errEl = document.getElementById('login-error');
-    errEl.classList.add('hidden');
-
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      errEl.textContent = 'E-mail ou senha inválidos.';
-      errEl.classList.remove('hidden');
-    } else {
-      document.getElementById('login-modal').classList.add('hidden');
-      document.getElementById('login-modal').classList.remove('flex');
-      document.getElementById('admin-modal').classList.remove('hidden');
-      document.getElementById('admin-modal').classList.add('flex');
-    }
-  });
-
-  document.getElementById('logout-btn').addEventListener('click', async () => {
-    await sb.auth.signOut();
-    document.getElementById('admin-modal').classList.add('hidden');
-    document.getElementById('admin-modal').classList.remove('flex');
-  });
-
-  // Abas do Painel
-  const tabBtnAnuncios = document.getElementById('tab-btn-anuncios');
-  const tabBtnConfig = document.getElementById('tab-btn-config');
-  const tabAnuncios = document.getElementById('tab-anuncios');
-  const tabConfig = document.getElementById('tab-config');
-
-  tabBtnAnuncios.addEventListener('click', () => {
-    tabAnuncios.classList.remove('hidden');
-    tabConfig.classList.add('hidden');
-    tabBtnAnuncios.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition';
-    tabBtnConfig.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0b1120] text-slate-300 hover:text-white transition';
-  });
-
-  tabBtnConfig.addEventListener('click', () => {
-    tabConfig.classList.remove('hidden');
-    tabAnuncios.classList.add('hidden');
-    tabBtnConfig.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition';
-    tabBtnAnuncios.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0b1120] text-slate-300 hover:text-white transition';
-  });
-
-  // Galeria & Compressão
-  document.getElementById('btn-pick-gallery').addEventListener('click', () => {
-    document.getElementById('prod-file').click();
-  });
-
-  document.getElementById('prod-file').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxSide = 600;
-        let w = img.width;
-        let h = img.height;
-        if (w > maxSide || h > maxSide) {
-          if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
-          else { w = Math.round((w * maxSide) / h); h = maxSide; }
-        }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        compressedDataUrl = canvas.toDataURL('image/webp', 0.72);
-        document.getElementById('prod-imagem').value = '';
-        document.getElementById('preview-img').src = compressedDataUrl;
-        document.getElementById('preview-box').classList.remove('hidden');
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-
-  document.getElementById('prod-imagem').addEventListener('input', (e) => {
-    const val = e.target.value.trim();
-    if (val) {
-      compressedDataUrl = '';
-      document.getElementById('preview-img').src = val;
-      document.getElementById('preview-box').classList.remove('hidden');
-    } else if (!compressedDataUrl) {
-      document.getElementById('preview-box').classList.add('hidden');
-    }
-  });
-
-  // Carregar Configurações
-  async function loadConfig() {
-    const { data } = await sb.from('config_site').select('*').eq('id', 1).single();
-    if (!data) return;
-
-    document.getElementById('top-banner').textContent = data.aviso_topo || 'Bem-vindo à Brito Bikes!';
-    document.getElementById('cfg-aviso').value = data.aviso_topo || '';
-    document.getElementById('cfg-wpp-url').value = data.whatsapp_url || '';
-    document.getElementById('cfg-wpp-ativo').checked = !!data.whatsapp_ativo;
-    document.getElementById('cfg-tg-url').value = data.telegram_url || '';
-    document.getElementById('cfg-ig-url').value = data.instagram_url || '';
-
-    const btnWpp = document.getElementById('btn-whatsapp');
-    if (data.whatsapp_ativo && data.whatsapp_url && data.whatsapp_url.trim() !== '') {
-      btnWpp.href = data.whatsapp_url.trim();
-      btnWpp.target = '_blank';
-      btnWpp.rel = 'noopener noreferrer';
-      btnWpp.textContent = 'Entrar no WhatsApp';
-      btnWpp.className = 'w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition';
-    } else {
-      btnWpp.href = '#';
-      btnWpp.removeAttribute('target');
-      btnWpp.textContent = 'Em breve (Voltando em breve)';
-      btnWpp.className = 'w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-slate-700/60 text-slate-400 pointer-events-none transition';
-    }
-
-    const btnTg = document.getElementById('btn-telegram');
-    if (data.telegram_url && data.telegram_url.trim() !== '') {
-      btnTg.href = data.telegram_url.trim();
-      btnTg.target = '_blank';
-      btnTg.rel = 'noopener noreferrer';
-      btnTg.textContent = 'Entrar no Telegram';
-      btnTg.className = 'w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-white transition';
-    } else {
-      btnTg.href = '#';
-      btnTg.removeAttribute('target');
-      btnTg.textContent = 'Em breve';
-      btnTg.className = 'w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-slate-700/60 text-slate-400 pointer-events-none transition';
-    }
-
-    const btnIg = document.getElementById('btn-instagram');
-    if (data.instagram_url && data.instagram_url.trim() !== '') {
-      btnIg.href = data.instagram_url.trim();
-      btnIg.target = '_blank';
-      btnIg.rel = 'noopener noreferrer';
-      btnIg.textContent = 'Acessar Instagram';
-      btnIg.className = 'w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-pink-600 hover:bg-pink-500 text-white transition';
-    } else {
-      btnIg.href = '#';
-      btnIg.removeAttribute('target');
-      btnIg.textContent = 'Em breve';
-      btnIg.className = 'w-full py-2.5 px-4 rounded-xl text-center text-sm font-semibold bg-slate-700/60 text-slate-400 pointer-events-none transition';
-    }
-  }
-
-  document.getElementById('config-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('save-cfg-btn');
-    btn.textContent = 'Salvando...';
-    btn.disabled = true;
-
-    const payload = {
-      id: 1,
-      aviso_topo: document.getElementById('cfg-aviso').value.trim(),
-      whatsapp_url: document.getElementById('cfg-wpp-url').value.trim(),
-      whatsapp_ativo: document.getElementById('cfg-wpp-ativo').checked,
-      telegram_url: document.getElementById('cfg-tg-url').value.trim(),
-      instagram_url: document.getElementById('cfg-ig-url').value.trim()
-    };
-
-    const { error } = await sb.from('config_site').upsert(payload);
-    btn.textContent = 'Salvar Configurações';
-    btn.disabled = false;
-
-    if (error) {
-      alert('Erro ao salvar configurações: ' + error.message);
-    } else {
-      await loadConfig();
-      alert('Configurações salvas com sucesso!');
-    }
-  });
-
-  // Carregar Produtos
-  async function loadProducts() {
-    const { data, error } = await sb.from('ofertas').select('*').order('created_at', { ascending: false });
-    if (error) {
-      document.getElementById('products-grid').innerHTML = '<p class="text-sm text-slate-400 col-span-full">Nenhum anúncio cadastrado ainda.</p>';
-      return;
-    }
-    allProducts = data || [];
-    renderProducts();
+async function openAdminFlow() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    document.getElementById('adminModal').classList.add('open');
     renderAdminList();
+  } else {
+    document.getElementById('loginModal').classList.add('open');
   }
+}
 
-  function copyCoupon(code, btnEl) {
-    navigator.clipboard.writeText(code);
-    const oldText = btnEl.textContent;
-    btnEl.textContent = 'Copiado!';
-    setTimeout(() => { btnEl.textContent = oldText; }, 1500);
+function closeModals() {
+  document.getElementById('loginModal').classList.remove('open');
+  document.getElementById('adminModal').classList.remove('open');
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+  if (!email || !password) return alert('Preencha e-mail e senha.');
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true;
+  btn.textContent = 'Entrando...';
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false;
+  btn.textContent = 'Entrar no Painel';
+  if (error) return alert('Erro ao entrar: ' + error.message);
+  closeModals();
+  document.getElementById('adminModal').classList.add('open');
+  renderAdminList();
+}
+
+async function doLogout() {
+  await sb.auth.signOut();
+  closeModals();
+}
+
+function switchTab(tab) {
+  document.getElementById('tabAds').style.display = tab === 'ads' ? 'block' : 'none';
+  document.getElementById('tabCfg').style.display = tab === 'cfg' ? 'block' : 'none';
+  document.getElementById('tabBtnAds').classList.toggle('active', tab === 'ads');
+  document.getElementById('tabBtnCfg').classList.toggle('active', tab === 'cfg');
+}
+
+function parsePriceValue(str) {
+  if (!str) return 0;
+  let clean = str.toString().replace(/R\$/gi, '').trim();
+  if (clean.includes(',') && clean.includes('.')) {
+    clean = clean.replace(/\./g, '').replace(',', '.');
+  } else if (clean.includes(',')) {
+    clean = clean.replace(',', '.');
   }
+  const num = parseFloat(clean);
+  return isNaN(num) ? 0 : num;
+}
 
-  function renderProducts() {
-    const grid = document.getElementById('products-grid');
-    const filtered = currentCategory === 'Todos' ? allProducts : allProducts.filter(p => p.categoria === currentCategory);
-
-    if (!filtered.length) {
-      grid.innerHTML = '<p class="text-sm text-slate-400 col-span-full">Nenhum anúncio cadastrado ainda.</p>';
-      return;
-    }
-
-    grid.innerHTML = filtered.map(p => {
-      const hasOld = p.preco_antigo && p.preco_antigo.trim() !== '';
-      const hasCupom = p.cupom && p.cupom.trim() !== '';
-      return `
-        <div class="bg-[#151e32] border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
-          <div>
-            <div class="aspect-square bg-[#0b1120] relative overflow-hidden">
-              <img src="${p.imagem || 'https://placehold.co/400x400/0b1120/64748b?text=Brito+Bikes'}" alt="${p.titulo}" class="w-full h-full object-cover">
-              <span class="absolute top-2.5 left-2.5 bg-black/70 backdrop-blur-sm text-slate-200 text-[11px] font-semibold px-2.5 py-1 rounded-full">${p.categoria || 'Peças'}</span>
-            </div>
-            <div class="p-4 space-y-2">
-              <h3 class="font-bold text-white text-sm line-clamp-2 leading-snug">${p.titulo}</h3>
-              <div>
-                ${hasOld ? `<span class="block text-xs text-slate-400 line-through">${p.preco_antigo}</span>` : ''}
-                <span class="text-lg font-extrabold text-orange-400">${p.preco || ''}</span>
-              </div>
-              ${hasCupom ? `
-                <div class="flex items-center justify-between bg-[#0b1120] border border-dashed border-orange-500/60 rounded-xl px-2.5 py-1.5">
-                  <span class="text-[11px] text-slate-300">Cupom: <strong class="text-orange-400 font-mono">${p.cupom}</strong></span>
-                  <button type="button" onclick="copyCoupon('${p.cupom.replace(/'/g, "\'")}', this)" class="text-[11px] font-bold text-orange-400 hover:text-orange-300">Copiar</button>
-                </div>
-              ` : ''}
-            </div>
-          </div>
-          <div class="px-4 pb-4">
-            <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="block w-full py-2.5 px-4 rounded-xl text-center text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white transition">
-              Ver Oferta / Comprar
-            </a>
-          </div>
-        </div>
-      `;
-    }).join('');
+function calcDiscountPercent(oldStr, curStr) {
+  const oldVal = parsePriceValue(oldStr);
+  const curVal = parsePriceValue(curStr);
+  if (oldVal > curVal && curVal > 0) {
+    const pct = Math.round(((oldVal - curVal) / oldVal) * 100);
+    return pct > 0 ? pct : 0;
   }
+  return 0;
+}
 
-  function renderAdminList() {
-    const list = document.getElementById('admin-products-list');
-    if (!allProducts.length) {
-      list.innerHTML = '<p class="text-xs text-slate-400">Nenhum anúncio na lista.</p>';
-      return;
-    }
-    list.innerHTML = allProducts.map(p => `
-      <div class="flex items-center justify-between gap-2 bg-[#0b1120] border border-slate-800 rounded-xl p-2.5">
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-white truncate">${p.titulo}</p>
-          <p class="text-[11px] text-orange-400">${p.preco || ''} ${p.cupom ? '• Cupom: ' + p.cupom : ''}</p>
-        </div>
-        <button type="button" onclick="deleteProduct(${p.id})" class="text-xs text-red-400 hover:text-red-300 font-semibold px-2 py-1">Excluir</button>
-      </div>
-    `).join('');
-  }
+function formatPriceDisplay(str) {
+  if (!str) return '';
+  const clean = str.toString().trim();
+  return clean.toUpperCase().startsWith('R$') ? clean : 'R$ ' + clean;
+}
 
-  window.deleteProduct = async (id) => {
-    if (!confirm('Apagar este anúncio?')) return;
-    const { error } = await sb.from('ofertas').delete().eq('id', id);
-    if (!error) loadProducts();
-  };
-
-  document.getElementById('product-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('save-prod-btn');
-    btn.textContent = 'Salvando...';
-    btn.disabled = true;
-
-    const imgUrl = compressedDataUrl || document.getElementById('prod-imagem').value.trim();
-    const payload = {
-      titulo: document.getElementById('prod-titulo').value.trim(),
-      preco_antigo: document.getElementById('prod-preco-antigo').value.trim(),
-      preco: document.getElementById('prod-preco').value.trim(),
-      categoria: document.getElementById('prod-categoria').value,
-      cupom: document.getElementById('prod-cupom').value.trim().toUpperCase(),
-      imagem: imgUrl,
-      link: document.getElementById('prod-link').value.trim()
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const MAX_DIM = 900;
+      let w = img.width;
+      let h = img.height;
+      if (w > MAX_DIM || h > MAX_DIM) {
+        if (w > h) { h = Math.round((h * MAX_DIM) / w); w = MAX_DIM; }
+        else { w = Math.round((w * MAX_DIM) / h); h = MAX_DIM; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
+      processedImageBase64 = canvas.toDataURL('image/webp', 0.88);
+      if (!processedImageBase64.startsWith('data:image/webp')) {
+        processedImageBase64 = canvas.toDataURL('image/jpeg', 0.88);
+      }
+      document.getElementById('prodImgUrl').value = '';
+      showPreview(processedImageBase64);
     };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 
-    const { error } = await sb.from('ofertas').insert([payload]);
-    btn.textContent = 'Salvar Anúncio';
-    btn.disabled = false;
+function previewUrl(url) {
+  processedImageBase64 = '';
+  if (url && url.trim().startsWith('http')) showPreview(url.trim());
+  else document.getElementById('imgPreviewBox').style.display = 'none';
+}
 
-    if (error) {
-      alert('Erro ao salvar anúncio: ' + error.message + '\n\nSe faltar a coluna cupom no Supabase, rode: ALTER TABLE ofertas ADD COLUMN IF NOT EXISTS cupom text;');
-    } else {
-      document.getElementById('product-form').reset();
-      compressedDataUrl = '';
-      document.getElementById('preview-box').classList.add('hidden');
-      await loadProducts();
-    }
+function showPreview(src) {
+  document.getElementById('imgPreview').src = src;
+  document.getElementById('imgPreviewBox').style.display = 'block';
+}
+
+async function saveProduct() {
+  const titulo = document.getElementById('prodTitle').value.trim();
+  const preco_antigo = document.getElementById('prodOldPrice').value.trim();
+  const preco = document.getElementById('prodPrice').value.trim();
+  const categoria = document.getElementById('prodCat').value;
+  const cupom = document.getElementById('prodCoupon').value.trim().toUpperCase();
+  const link = document.getElementById('prodLink').value.trim();
+  const imagem = processedImageBase64 || document.getElementById('prodImgUrl').value.trim();
+
+  if (!titulo || !preco) return alert('Preencha pelo menos o Título e o Preço Atual.');
+
+  const btn = document.getElementById('btnSaveProd');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  const { error } = await sb.from('ofertas').insert([{
+    titulo, preco, preco_antigo, categoria, cupom, link, imagem
+  }]);
+
+  btn.disabled = false;
+  btn.textContent = 'Salvar Anúncio';
+
+  if (error) {
+    return alert('Erro ao salvar anúncio: ' + error.message);
+  }
+
+  document.getElementById('prodTitle').value = '';
+  document.getElementById('prodOldPrice').value = '';
+  document.getElementById('prodPrice').value = '';
+  document.getElementById('prodCoupon').value = '';
+  document.getElementById('prodImgUrl').value = '';
+  document.getElementById('prodLink').value = '';
+  document.getElementById('prodFile').value = '';
+  processedImageBase64 = '';
+  document.getElementById('imgPreviewBox').style.display = 'none';
+
+  await loadProducts();
+  renderAdminList();
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Apagar este anúncio?')) return;
+  const { error } = await sb.from('ofertas').delete().eq('id', id);
+  if (error) return alert('Erro ao apagar: ' + error.message);
+  await loadProducts();
+  renderAdminList();
+}
+
+function renderAdminList() {
+  const box = document.getElementById('adminProductsList');
+  if (!allProducts.length) {
+    box.innerHTML = '<p class="helper-text">Nenhum anúncio na lista.</p>';
+    return;
+  }
+  box.innerHTML = allProducts.map(p => `
+    <div class="admin-item">
+      <div class="admin-item-info">${p.titulo} (${formatPriceDisplay(p.preco)})</div>
+      <button class="del-btn" onclick="deleteProduct(${p.id})">Excluir</button>
+    </div>
+  `).join('');
+}
+
+async function loadConfig() {
+  const { data } = await sb.from('config_site').select('*').eq('id', 1).single();
+  if (!data) return;
+
+  if (data.aviso_topo) {
+    document.getElementById('topBanner').textContent = data.aviso_topo;
+    document.getElementById('cfgBanner').value = data.aviso_topo;
+  }
+
+  setupCommButton('btnWpp', data.whatsapp_url, 'WhatsApp', 'wpp-active', 'cfgWpp');
+  setupCommButton('btnTg', data.telegram_url, 'Telegram', 'tg-active', 'cfgTg');
+  setupCommButton('btnIg', data.instagram_url, 'Instagram', 'ig-active', 'cfgIg');
+}
+
+function setupCommButton(btnId, url, label, activeClass, inputId) {
+  const btn = document.getElementById(btnId);
+  const cleanUrl = (url || '').trim();
+  if (inputId) document.getElementById(inputId).value = cleanUrl;
+  if (cleanUrl) {
+    btn.href = cleanUrl;
+    btn.textContent = 'Grupo ' + label;
+    if (label === 'Instagram') btn.textContent = 'Instagram Oficial';
+    btn.className = 'comm-btn ' + activeClass;
+  } else {
+    btn.href = '#';
+    btn.textContent = label + ' (Em breve)';
+    btn.className = 'comm-btn disabled';
+  }
+}
+
+async function saveConfig() {
+  const aviso_topo = document.getElementById('cfgBanner').value.trim() || 'Bem-vindo à Brito Bikes!';
+  const whatsapp_url = document.getElementById('cfgWpp').value.trim();
+  const telegram_url = document.getElementById('cfgTg').value.trim();
+  const instagram_url = document.getElementById('cfgIg').value.trim();
+
+  const btn = document.getElementById('btnSaveCfg');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  const { error } = await sb.from('config_site').upsert({
+    id: 1,
+    aviso_topo,
+    whatsapp_url,
+    whatsapp_ativo: !!whatsapp_url,
+    telegram_url,
+    instagram_url
   });
 
-  // Filtros de Categoria
-  document.querySelectorAll('.cat-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentCategory = btn.dataset.cat;
-      document.querySelectorAll('.cat-btn').forEach(b => {
-        b.className = 'cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#151e32] text-slate-300 hover:bg-slate-800 whitespace-nowrap transition';
-      });
-      btn.className = 'cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white whitespace-nowrap transition';
-      renderProducts();
-    });
-  });
+  btn.disabled = false;
+  btn.textContent = 'Salvar Configurações';
 
-  loadConfig();
-  loadProducts();
+  if (error) return alert('Erro ao salvar configurações: ' + error.message);
+  await loadConfig();
+  alert('Configurações atualizadas!');
+}
+
+async function loadProducts() {
+  const { data, error } = await sb.from('ofertas').select('*').order('created_at', { ascending: false });
+  if (error) {
+    document.getElementById('productsGrid').innerHTML = '<div class="empty-state">Nenhum anúncio cadastrado ainda.</div>';
+    return;
+  }
+  allProducts = data || [];
+  renderProducts();
+}
+
+function copyCoupon(code, btn) {
+  navigator.clipboard.writeText(code);
+  const orig = btn.textContent;
+  btn.textContent = 'Copiado!';
+  setTimeout(() => { btn.textContent = orig; }, 1500);
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  const filtered = currentCategory === 'Todos'
+    ? allProducts
+    : allProducts.filter(p => p.categoria === currentCategory);
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state">Nenhum anúncio encontrado nesta categoria.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const discount = calcDiscountPercent(p.preco_antigo, p.preco);
+    const discountBadge = discount > 0 ? `<span class="badge-discount">-${discount}% OFF</span>` : '';
+    const oldPriceHtml = p.preco_antigo ? `<span class="old-price">${formatPriceDisplay(p.preco_antigo)}</span>` : '';
+    const couponHtml = p.cupom ? `
+      <div class="coupon-box">
+        <span class="coupon-code">CUPOM: ${p.cupom}</span>
+        <button class="copy-btn" onclick="copyCoupon('${p.cupom}', this)">Copiar</button>
+      </div>` : '';
+    const imgSrc = p.imagem || 'https://placehold.co/600x600/ffffff/0f172a?text=Brito+Bikes';
+    const linkHref = p.link || '#';
+
+    return `
+      <div class="card">
+        <div class="card-img-wrap">
+          <span class="badge-cat">${p.categoria || 'Oferta'}</span>
+          ${discountBadge}
+          <img src="${imgSrc}" alt="${p.titulo}" loading="lazy">
+        </div>
+        <div class="card-body">
+          <div class="card-title">${p.titulo}</div>
+          <div class="price-box">
+            ${oldPriceHtml}
+            <div class="cur-price">${formatPriceDisplay(p.preco)}</div>
+          </div>
+          ${couponHtml}
+          <a href="${linkHref}" target="_blank" rel="noopener" class="offer-btn">Ver Oferta / Comprar</a>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCategory = btn.dataset.cat;
+    renderProducts();
+  });
+});
+
+loadConfig();
+loadProducts();
 </script>
 </body>
 </html>
